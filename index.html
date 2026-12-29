@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Agri-Rover control</title>
-<meta name="claude:search" content="Remote control app for a small farming rover. A home screen adds a rover, continues with a saved one or opens a demo. Hold the arrow pad to drive forward, backward, left and right, use a brake and a locking handbrake, run the water pump, take pictures, and run three checks: soil moisture, camera, or both together (fusion). Photos can be deleted and recovered. A three-bar menu changes between home and driving, and opens screens to switch rover, calibrate it and report a problem. Settings has tabs for speed, watering, camera sensitivity and colours. Settings switches between the real rover and a practice mode with a drawn field of six crops, paths to turn between them, a map and different soil at each plant. A serious warning asks before driving into something or overwatering.">
+<meta name="claude:search" content="Remote control app for a small farming rover. A home screen connects an Arduino, adds a rover, continues with a saved one or opens a demo. Hold the arrow pad to drive forward, backward, left and right, use a brake and a locking handbrake, run the water pump, take pictures, and run three checks: soil moisture, camera, or both together (fusion). A Drivetrain screen has a joystick, left and right motor levers and a direct Arduino link. Photos can be deleted and recovered. A three-bar menu changes between home and driving, and opens screens to switch rover, calibrate it and report a problem. Settings has tabs for speed, watering, camera sensitivity and colours. Settings switches between the real rover and a practice mode with a drawn field of six crops, paths to turn between them, a map and different soil at each plant. A serious warning asks before driving into something or overwatering.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -106,7 +106,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 #pick h2{font-size:23px;margin:4px 0 -4px}#pick p{margin:0}
 .big{display:grid;align-content:center;min-height:76px;width:100%;padding:10px 20px;border:0;border-radius:14px;text-align:start;text-decoration:none;font-weight:700;font-size:23px;line-height:1.15;color:#fff;background:var(--water)}
 .big small{font-weight:500;font-size:16px;margin-top:3px;overflow-wrap:anywhere}
-#add{background:var(--photo)}.rovers{display:grid;gap:10px}.rovers>div{display:flex;gap:8px;align-items:center}
+#add{background:var(--photo)}#ard{background:var(--pad);color:var(--padink)}.rovers{display:grid;gap:10px}.rovers>div{display:flex;gap:8px;align-items:center}
 .rovers .btn{flex:none}.big.now{outline:4px solid var(--ink);outline-offset:3px}.rovers .big{background:var(--pad);color:var(--padink)}
 #form{background:var(--panel);border-radius:14px;padding:16px 18px;display:grid;gap:6px}
 #form label{font-weight:700;margin-top:6px}#form input{width:100%;min-height:48px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);padding:0 12px}
@@ -125,6 +125,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 <g fill="#20261f"><circle cx="72" cy="176" r="40"/><circle cx="222" cy="176" r="40"/></g><g fill="none" stroke="#4a544a" stroke-width="7" stroke-dasharray="9 9"><circle cx="72" cy="176" r="34"/><circle cx="222" cy="176" r="34"/></g><g fill="#c8321c"><circle cx="72" cy="176" r="17"/><circle cx="222" cy="176" r="17"/></g><g fill="#fff"><circle cx="72" cy="176" r="5"/><circle cx="222" cy="176" r="5"/></g>
 </svg></div>
 <div id="pick">
+<button class="big" id="ard">Connect Arduino<small id="ards">USB cable or HC-05 Bluetooth</small></button>
 <button class="big" id="add">Add rover<small>Save a rover's name and address</small></button>
 <form id="form" hidden novalidate>
 <label for="r-name">Rover name</label><input id="r-name" maxlength="24" autocomplete="off" placeholder="Tomato rover">
@@ -229,7 +230,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 <style>
 #switch>*,#calib>*,#report>*{max-width:680px}
 #switch .rovers{margin-bottom:18px;gap:16px}
-.page h3{font-size:22px;line-height:1.1;margin:26px 0 10px}.page>p{margin-top:0}
+.page h3{font-size:22px;line-height:1.1;margin:26px auto 10px}.page>p{margin-top:0}
 .sec>p{margin:10px 0}
 .row .btn{grid-column:1/-1}
 .hold{min-height:58px;border:0;border-radius:10px;background:var(--pad);color:var(--padink);font-weight:700;padding:8px 16px;flex:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -277,7 +278,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 #rerr{color:light-dark(#a81f0c,#ff9a88);font-weight:700}#rform .btn{background:var(--ink);color:var(--panel)}
 #rlist{display:grid;gap:12px}#rlist article{background:var(--panel);border-radius:8px;padding:14px 18px}#rlist b{font-size:19px}#rlist p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}#rlist small{font-size:15px}#rlist div{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#rlist .done b{text-decoration:line-through}
 </style>
-<section id="report" class="page" aria-label="Report a problem" hidden>
+<section id="report" class="page" aria-label="Report a problem" hidden><!-- the Drivetrain screen is after this one -->
 <h2>Report a problem</h2>
 <form id="rform" class="sec" novalidate>
 <fieldset><legend>What has the problem?</legend><div class="seg"><label><input type="radio" name="rwhat" value="Rover" id="rw-rover" checked>Rover</label><label><input type="radio" name="rwhat" value="App" id="rw-app">App</label></div></fieldset>
@@ -289,6 +290,49 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 <small>Reports are saved on this device and are not sent to anyone. To share one, press Copy and paste it into a message or your log notebook. Connection and sensor details are added for you.</small>
 </form>
 <h3>Saved reports</h3><p id="rnone">No reports yet.</p><div id="rlist"></div>
+</section>
+
+<style>
+#dt>*{max-width:680px}#dt>p{margin-bottom:12px}
+#dt-view{display:block;width:100%;aspect-ratio:16/9;max-height:32dvh;object-fit:cover;border-radius:8px;margin-bottom:14px}
+.dt-cock{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:14px;align-items:end;justify-items:center;margin-bottom:8px}
+.dt-m{text-align:center;width:100%}.dt-m output{display:block;font-size:24px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.dt-lev{position:relative;width:64px;height:170px;margin:6px auto 0;background:var(--panel);border-radius:12px;overflow:hidden;touch-action:none;cursor:ns-resize}
+.dt-lev::before{content:"";position:absolute;inset:50% 0 auto;border-top:2px solid var(--ink)}
+.dt-lev i{position:absolute;inset-inline:0;background:var(--water);opacity:.55}
+.dt-lev b{position:absolute;inset-inline:5px;height:28px;margin-top:-14px;border-radius:7px;background:var(--pad)}
+.dt-joy{position:relative;width:min(100%,190px);aspect-ratio:1;border-radius:50%;background:var(--panel);touch-action:none;cursor:grab}
+.dt-joy i{position:absolute;left:50%;top:50%;width:40%;aspect-ratio:1;border-radius:50%;background:var(--pad);transform:translate(-50%,-50%);pointer-events:none}
+#dt-bar{position:sticky;bottom:-40px;z-index:2;display:flex;gap:10px;padding:10px 0;background:var(--bg)}
+#dt-bar button{min-height:58px;border:0;border-radius:12px;font-weight:700;font-size:21px;flex:1}#dt-bar #dt-stop{flex:2;background:#d1190b;color:#fff}#dt-bar #dt-resume{background:var(--ink);color:var(--bg)}
+.dt-btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}#dt .btn:disabled{opacity:.5;cursor:default}#dt-cmd{font:700 18px/1.3 ui-monospace,Consolas,monospace}
+#dt .sec{margin-bottom:8px}
+</style>
+<section id="dt" class="page" aria-label="Drivetrain" hidden>
+<h2>Drivetrain</h2><p id="dt-note" role="status"></p>
+<canvas id="dt-view" width="640" height="360" role="img" aria-label="Practice rover's view"></canvas>
+<div class="dt-cock">
+<div class="dt-m"><output id="dt-lo">0%</output>Left<div class="dt-lev" id="dt-l" role="slider" tabindex="0" aria-label="Left motors" aria-orientation="vertical" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><i></i><b></b></div></div>
+<div class="dt-joy" id="dt-joy" role="img" aria-label="Joystick. Drag to drive, let go to stop."><i></i></div>
+<div class="dt-m"><output id="dt-ro">0%</output>Right<div class="dt-lev" id="dt-r" role="slider" tabindex="0" aria-label="Right motors" aria-orientation="vertical" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><i></i><b></b></div></div>
+</div>
+<div id="dt-bar"><button id="dt-stop">Stop</button><button id="dt-resume" hidden>Resume</button></div>
+<div class="sec"><div class="row"><label for="dt-limit">Speed limit</label><output id="dt-limitO"></output><input type="range" id="dt-limit" min="10" max="100" step="5"><small>Keyboard: W A S D or arrows to drive, Space to stop. A gamepad's left stick works too, and its B button stops.</small></div></div>
+<h3 id="dt-h">Connect to the Arduino</h3>
+<div class="sec">
+<div class="dt-btns"><button class="btn" id="dt-link">Connect USB or HC-05</button><button class="btn" id="dt-off" hidden>Disconnect</button><button class="btn" id="dt-copy" hidden>Save a copy of this app</button></div>
+<p id="dt-help"></p>
+<div class="row"><label for="dt-rate">Baud rate</label><select id="dt-rate"><option value="auto">Automatic</option><option>9600</option><option>38400</option><option>57600</option><option>115200</option></select><small>Automatic uses 9600 for the HC-05 and 115200 for the USB cable.</small></div>
+<div class="row"><b>Command</b><output id="dt-cmd">D,0,0</output><small id="dt-reply">Left, then right, from -255 to 255.</small></div>
+</div>
+<h3>Motor setup</h3>
+<div class="sec">
+<div class="row"><label for="dt-min">Minimum power to get moving</label><output id="dt-minO"></output><input type="range" id="dt-min" min="0" max="70" step="1"><small>Raise this if the wheels hum but do not turn.</small></div>
+<div class="row"><label for="dt-trim">Steering correction</label><output id="dt-trimO"></output><input type="range" id="dt-trim" min="-30" max="30" step="1"><small>If the rover pulls left, move this right. If it pulls right, move this left.</small></div>
+<div class="row"><label for="dt-invL">Reverse the left motors</label><input type="checkbox" role="switch" id="dt-invL"></div>
+<div class="row"><label for="dt-invR">Reverse the right motors</label><input type="checkbox" role="switch" id="dt-invR"></div>
+<div class="row"><label for="dt-swap">Swap left and right</label><input type="checkbox" role="switch" id="dt-swap"><small>Motor setup only changes the direct link.</small></div>
+</div>
 </section>
 </main>
 <dialog id="box" aria-label="Picture"><img alt=""><div><span></span><a id="save" download hidden>Save picture</a><button id="del">Delete</button><button id="recover">Recover</button><button id="erase">Delete forever</button><button id="shut">Close</button><small id="boxmsg" role="status"></small></div></dialog>
@@ -321,6 +365,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 
 <script>
 {
+const PAGE=(()=>{const c=document.documentElement.cloneNode(true);c.removeAttribute('data-theme');c.removeAttribute('style');c.querySelectorAll('script,base,meta[http-equiv]').forEach(e=>{if(!e.textContent.includes('const GROUPS='))e.remove()});return '<!DOCTYPE html>\n'+c.outerHTML})(); // a clean copy, for "Save a copy of this app"
 const $=i=>document.getElementById(i), HOST=document.documentElement.hasAttribute('data-rover'); // HOST: this page came from the rover's own Pi
 const NONE='No rover is currently connected';
 let LIVE=HOST; // true: Real rover tab, false: Practice tab
@@ -385,20 +430,20 @@ function apply(){
 const real={ok:false,arduino:false,camera:false,adc:null,pumping:false,hand:null},sim={ok:true,arduino:true,camera:true,adc:704,pumping:false,hand:false};
 let st=LIVE?real:sim;
 const me=Math.random().toString(36).slice(2);let seq=0;
-async function api(path,data,ms=2500){
+async function api(path,data,ms=2500){if(wire)return wireApi(path,data);
  const r=await fetch('/api/'+path,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json'}:{},body:data&&JSON.stringify(data),signal:AbortSignal.timeout(ms),cache:'no-store'});
  const j=await r.json();if(!r.ok)throw Error(j.error||'The rover said no.');return j}
 const why=e=>e.name==='TypeError'||e.name==='TimeoutError'?'Lost the rover. Move closer and check you are on its Wi-Fi.':e.message;
 function pushCam(){if(LIVE&&st.ok)api('camera',{iso:S.iso,auto:S.auto,brightness:S.bright,contrast:S.contrast,flip:S.flip}).catch(e=>toast(why(e)))}
 function showLink(){const l=$('link'),none=LIVE&&!st.ok,ard=LIVE&&st.ok&&!st.arduino,cam=LIVE&&st.ok&&!st.camera;
  l.dataset.s=LIVE&&st.ok&&st.arduino?'ok':'';
- const t=!LIVE?'Practice mode':none?NONE:ard?'Connected, but the Arduino is not answering':'Rover connected';
+ const t=!LIVE?'Practice mode':none?NONE:ard?wire?'Arduino connected, no sensor readings':'Connected, but the Arduino is not answering':'Rover connected';
  if(l.textContent!==t)l.textContent=t;
- $('nocam').hidden=!none&&!cam;$('nocam').textContent=none?NONE:'No camera picture. Check the camera cable on the Raspberry Pi, then restart the rover program.';
+ $('nocam').hidden=!none&&!cam;$('nocam').textContent=none?NONE:wire?'The camera needs the Raspberry Pi. Driving, water and soil work from here.':'No camera picture. Check the camera cable on the Raspberry Pi, then restart the rover program.';
  $('live').hidden=!LIVE||none||cam;$('scene').hidden=$('map').hidden=LIVE;
  $('eye').hidden=$('live').hidden;$('eyeP').hidden=LIVE;$('noeye').hidden=!none&&!cam;$('noeye').textContent=none?NONE:'No camera picture';
  if(LIVE&&$('wstate').textContent!==t)$('wstate').textContent=t;
- $('whelp').textContent=ard?'Check the USB cable between the Arduino and the Raspberry Pi.':!none?'The buttons control the real rover.':HOST?'Check that the rover is switched on and this phone is on its Wi-Fi. The app keeps looking and connects by itself.':'This copy of the app cannot reach the rover. Join the rover\u2019s Wi-Fi, then go to Home and open your rover from there.'}
+ $('whelp').textContent=ard?wire?'Load the rover_arduino sketch on the Arduino, then connect again. The drive-only sketch can only move the wheels.':'Check the USB cable between the Arduino and the Raspberry Pi.':!none?'The buttons control the real rover.':HOST?'Check that the rover is switched on and this phone is on its Wi-Fi. The app keeps looking and connects by itself.':'This copy of the app cannot reach the rover. Join the rover\u2019s Wi-Fi, then go to Home and open your rover from there.'}
 async function poll(){
  if(LIVE){try{const was=real.ok,wet=real.pumping,j=await api('status');Object.assign(real,j);real.ok=true;
   if(LIVE&&wet&&real.pumping===false&&performance.now()-wStart>800)ended();
@@ -424,7 +469,7 @@ $('wno').onclick=()=>$('warn').close();$('wyes').onclick=()=>{const f=onYes;onYe
 // Overrides. Demo: '' off, 'armed' agreed, 'in' driving through. Real: true until the way is clear
 let simOver='',realOver=false,overT=0;
 function crash(way){const live=LIVE;warn(`Are you sure you want to go ${way}?`,'You may crash into something.',()=>{overT=performance.now();if(live)realOver=true;else simOver='armed';toast(`Warning off for now. Hold ${way==='forward'?'Forward':'Backward'} to keep going.`)})}
-function send(d){if(!LIVE||!HOST)return;const front=d==='F';
+function send(d){if(!LIVE||!HOST&&!wire)return;const front=d==='F';
  if(realOver&&performance.now()-overT>10000)realOver=false;if(front&&realOver)overT=performance.now();
  d=wired(d);
  api('drive',{dir:d,trim:C().swapLR!==C().swapFB?-C().trim:C().trim,speed:d==='L'||d==='R'?S.turn:S.speed,front,override:front&&realOver,client:me,seq:++seq},900).then(j=>{if(j.near===false)realOver=false;if(j.blocked&&dir==='F'&&LIVE)crash('forward')}).catch(e=>{if(dir){go('');toast(why(e))}})}
@@ -568,7 +613,7 @@ $('demo').onclick=()=>{where(false);show('drive')};
 
 /* ---------- Calibration ---------- */
 const today=()=>new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-function showCal(){const c=C();$('cnote').textContent=LIVE?(st.ok?'Do these in order the first time you use a rover, and again if it starts acting differently.':NONE+'. Connect it to calibrate.'):'This is the demo, so you can try everything here. It does not change your real rover.';
+function showCal(){const c=C();$('cnote').textContent=LIVE?(wire?'Set the soil sensor here. For wheel direction and driving straight, use Motor setup on the Drivetrain screen.':st.ok?'Do these in order the first time you use a rover, and again if it starts acting differently.':NONE+'. Connect it to calibrate.'):'This is the demo, so you can try everything here. It does not change your real rover.';
  for(const k of ['dry','wet']){$('c-'+k).textContent=c[k];$('c-'+k+'at').textContent=c[k+'On']?'Saved '+c[k+'On']:'Not calibrated yet. This number is a guess.'}
  $('c-swapFB').checked=c.swapFB;$('c-swapLR').checked=c.swapLR;$('c-trim').value=c.trim;$('o-trim').textContent=c.trim?Math.abs(c.trim)+'% '+(c.trim>0?'right':'left'):'None';$('eyeC').hidden=LIVE}
 function setCal(o){Object.assign(C(),o);LIVE?saved():(showCal(),showSoil())}
@@ -622,16 +667,105 @@ function drawReports(){$('rnone').hidden=reports.length>0;$('rlist').replaceChil
 parts();try{const [w,q,t]=JSON.parse(localStorage.getItem('rover-draft'));if(w==='App')$('rw-app').checked=true;parts();if(PARTS[what()][q])$('rpart').value=q;$('rtext').value=t||'';tip()}catch{}
 drawReports();
 
+/* ---------- Drivetrain screen: left and right motors, plus a direct link to an Arduino running rover_arduino.ino ---------- */
+const DT={limit:70,min:40,trim:0,rate:'auto',invL:false,invR:false,swap:false};
+try{const o=JSON.parse(localStorage.getItem('rover-drivetrain')||'{}');for(const k in DT)if(typeof o[k]===typeof DT[k])DT[k]=o[k]}catch{}
+const mot={L:0,R:0,on:false},joy={id:null,x:0,y:0},dkeys=new Set(),levs=['dt-l','dt-r'].map(i=>({el:$(i),v:0,id:null}));
+let wire=null,wireBusy=false,dtStopped=false,dtWas=false,dtPi='',padRest=false,dtT=performance.now();
+const cap=v=>Math.max(-1,Math.min(1,v)),mixLR=(x,y)=>{const l=y+x,r=y-x,m=Math.max(1,Math.abs(l),Math.abs(r));return[l/m,r/m]};
+function dtLabels(){$('dt-limitO').textContent=DT.limit+'%';$('dt-minO').textContent=DT.min+'%';$('dt-trimO').textContent=DT.trim?Math.abs(DT.trim)+'% '+(DT.trim>0?'right':'left'):'None'}
+for(const k in DT){const e=$('dt-'+k),c=e.type==='checkbox';c?e.checked=DT[k]:e.value=DT[k];
+ e.oninput=()=>{DT[k]=c?e.checked:e.type==='range'?+e.value:e.value;dtLabels();try{localStorage.setItem('rover-drivetrain',JSON.stringify(DT))}catch{}};
+ if(!c){e.onpointerup=()=>e.type==='range'&&e.blur();if(k==='rate')e.onchange=()=>e.blur()}}
+dtLabels();
+function dtFree(){dkeys.clear();joy.id=null;joy.x=joy.y=0;for(const l of levs){l.v=0;l.id=null}padRest=true}
+function dtHalt(){dtFree();mot.L=mot.R=0;mot.on=false;if(dtPi){dtPi='';go('')}wireSend()}
+function dtStop(){dtStopped=true;dtHalt();allStop();$('dt-resume').hidden=false}
+$('dt-stop').onclick=()=>{buzz();dtStop()};$('dt-resume').onclick=()=>{dtFree();dtStopped=false;$('dt-resume').hidden=true};
+addEventListener('blur',dtHalt);addEventListener('pagehide',dtHalt);document.addEventListener('visibilitychange',()=>{if(document.hidden)dtHalt()});
+{const j=$('dt-joy'),at=e=>{const b=j.getBoundingClientRect(),r=b.width*.33;let x=(e.clientX-b.left-b.width/2)/r,y=(b.top+b.height/2-e.clientY)/r;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}if(m<.08)x=y=0;joy.x=x;joy.y=y};
+ j.onpointerdown=e=>{if(joy.id!==null||e.button)return;joy.id=e.pointerId;j.setPointerCapture(e.pointerId);at(e)};j.onpointermove=e=>{if(e.pointerId===joy.id)at(e)};
+ j.onpointerup=j.onpointercancel=j.onlostpointercapture=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0}}}
+for(const l of levs){const e=l.el,at=v=>{const b=e.getBoundingClientRect();l.v=cap(1-(v.clientY-b.top-14)/(b.height-28)*2);if(Math.abs(l.v)<.06)l.v=0};
+ e.onpointerdown=v=>{if(l.id!==null||v.button)return;l.id=v.pointerId;e.setPointerCapture(v.pointerId);at(v)};e.onpointermove=v=>{if(v.pointerId===l.id)at(v)};
+ e.onpointerup=e.onpointercancel=e.onlostpointercapture=v=>{if(v.pointerId===l.id){l.id=null;l.v=0}};
+ e.onkeydown=v=>{const d={ArrowUp:.1,ArrowDown:-.1}[v.key];if(d){v.preventDefault();l.v=cap(l.v+d)}};e.onkeyup=e.onblur=()=>{if(l.id===null)l.v=0}}
+const DK={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};
+const dtOpen=()=>!$('dt').hidden&&!$('warn').open&&$('nav').hidden;
+addEventListener('keydown',e=>{if(!dtOpen())return;if(e.code==='Space'&&e.target.type!=='checkbox'){e.preventDefault();if(!e.repeat)dtStop();return}
+ if(e.ctrlKey||e.metaKey||e.altKey)return dkeys.clear();if(!DK[e.code]||e.target.matches('select')||e.code.startsWith('Arrow')&&e.target.matches('input,.dt-lev'))return;
+ e.preventDefault();if(!e.repeat&&!dtStopped)dkeys.add(e.code)},true);
+addEventListener('keyup',e=>{if(e.code==='Space'&&!$('dt').hidden&&e.target.type!=='checkbox')e.preventDefault();if(e.key==='Meta')dkeys.clear();dkeys.delete(e.code)},true);
+function dtWant(){if(!dtOpen()){dtFree();return[0,0]}
+ let p=null;try{p=[...navigator.getGamepads()].find(q=>q&&q.connected)}catch{}
+ if(p&&p.buttons[1]?.pressed&&!dtStopped)dtStop();if(dtStopped)return[0,0];
+ if(levs.some(l=>l.id!==null||l.v))return levs.map(l=>l.v);
+ if(joy.id!==null)return mixLR(joy.x,joy.y);
+ if(dkeys.size){const h=new Set([...dkeys].map(k=>DK[k])),y=h.has('f')-h.has('b'),x=h.has('r')-h.has('l');return mixLR(y?x*.5:x,y)}
+ if(p&&document.hasFocus()){const z=v=>Math.abs(v||0)<.15?0:v,x=z(p.axes[0]),y=-z(p.axes[1]);if(padRest){if(!x&&!y)padRest=false}else if(x||y)return mixLR(x,y)}
+ return[0,0]}
+function dtLoop(){const now=performance.now(),d=Math.min(.2,(now-dtT)/1000)*2.4;dtT=now;let [l,r]=dtWant();const any=!!(l||r);
+ if(any&&!dtWas&&(missing()||locked())){dtFree();l=r=0}else dtWas=any;
+ const near=(v,t)=>{const s=d*(Math.abs(t)<Math.abs(v)?2:1);return Math.abs(t-v)<=s?t:v+Math.sign(t-v)*s};
+ const pd=wire&&$('dt').hidden?pad:null; // the Drive screen's arrows, sent over the direct link
+ mot.L=pd?near(mot.L,pd[0]):dtStopped?0:near(mot.L,l*DT.limit/100);mot.R=pd?near(mot.R,pd[1]):dtStopped?0:near(mot.R,r*DT.limit/100);
+ if(wire){const a=now-heardAt<3500;if(a!==real.arduino||LIVE&&!real.ok){real.arduino=a;real.ok=true;if(!a){real.adc=null;real.hand=null;real.pumping=false}showLink();showSoil();showWater();showHand()}}
+ mot.on=!wire&&!LIVE&&!!(mot.L||mot.R);
+ if(LIVE&&!wire){const a=(l+r)/2,b=(l-r)/2,w=Math.max(Math.abs(a),Math.abs(b))<.2?'':Math.abs(a)>=Math.abs(b)?a>0?'F':'B':b>0?'R':'L';if(w!==dtPi){if(dtPi&&!dir)dtFree();else go(w);dtPi=dir===w?w:''}} // the Pi only knows whole directions
+ else if(dtPi){dtPi='';go('')}
+ wireSend();if($('dt').hidden)return;
+ [mot.L,mot.R].forEach((v,i)=>{const e=levs[i].el,p=levs[i].v||v;$(i?'dt-ro':'dt-lo').textContent=Math.round(v*100)+'%';e.setAttribute('aria-valuenow',Math.round(v*100));
+  e.lastChild.style.top=`calc(14px + (100% - 28px)*${(1-p)/2})`;e.firstChild.style.top=v>0?50-v*50+'%':'50%';e.firstChild.style.height=Math.abs(v)*50+'%'});
+ $('dt-joy').firstChild.style.transform=`translate(calc(-50% + ${joy.x*85}%),calc(-50% - ${joy.y*85}%))`;
+ const n=dtStopped?'Stopped. Press Resume to drive.':wire?'Connected straight to the Arduino.':LIVE?(st.ok?'Driving through the Raspberry Pi, which only knows forward, backward, left and right.':NONE+'. Press Connect Arduino in the menu, or pick Practice in Settings.'):'Practice mode. This drives the pretend rover.';
+ if($('dt-note').textContent!==n)$('dt-note').textContent=n;$('dt-view').hidden=LIVE||!!wire}
+/* Over the direct link the rest of the app talks to the Arduino too, in the same commands the Raspberry Pi uses */
+let pad=null,outbox=[],heardAt=-1e9,rep={at:-1e9};
+function heard(t){const m=/^M(\d+) P([01]) H([01])(?: D\d+ N[01])?$/.exec(t);$('dt-reply').textContent='Rover says: '+t;if(!m)return;
+ const now=performance.now(),was=real.pumping;heardAt=now;rep={at:now,P:m[2],H:m[3]};real.adc=+m[1];real.pumping=m[2]==='1';real.hand=m[3]==='1';if(!LIVE)return;
+ if(was&&!real.pumping&&now-wStart>800)ended();
+ if(real.pumping&&real.goal!=null&&smi()>=real.goal){const g=real.goal;real.goal=null;stopWater();toast(`Soil reached ${g}%. Water is off.`)}
+ showSoil();showWater();showHand()}
+async function tell(line,ok){ // say it again until the Arduino's report shows it worked
+ for(let i=0;i<6;i++){const at=performance.now();outbox.push(line);for(let j=0;j<8;j++){await new Promise(r=>setTimeout(r,50));if(!wire)return{};if(rep.at>at&&ok(rep))return{}}}
+ throw Error('The Arduino did not answer. Try again.')}
+async function wireApi(path,d){
+ if(path==='drive'){const v=(d.speed||0)/100;if(d.dir==='S'||d.dir==='K'){pad=null;mot.L=mot.R=0;outbox.push(d.dir)}else pad={F:[v,v],B:[-v,-v],L:[-v,v],R:[v,-v]}[dir]||null;return{}}
+ if(path==='camera'||path==='status')return{};
+ if(path==='water'||path==='handbrake'){if(!real.arduino){if(d.on)throw Error('Load the rover_arduino sketch on the Arduino to use this.');outbox.push(path==='water'?'X':'H0');return{}}
+  if(path==='handbrake')return tell(d.on?'H1':'H0',r=>r.H===(d.on?'1':'0'));
+  return d.on?tell('W'+Math.round(d.seconds*1000),r=>r.P==='1'):tell('X',r=>r.P==='0')}
+ throw Error('That needs the Raspberry Pi.')}
+/* The direct link: one line, "D,left,right", 20 times a second */
+function dtCmd(){const t=DT.trim/100,f=(v,inv)=>Math.abs(v)<.005?0:Math.round(Math.sign(v)*(DT.min+(100-DT.min)*Math.abs(v))*2.55)*(inv?-1:1);let l=mot.L*(1-Math.max(0,-t)),r=mot.R*(1-Math.max(0,t));if(DT.swap)[l,r]=[r,l];return`D,${f(l,DT.invL)},${f(r,DT.invR)}`}
+function wireSend(){const c=dtCmd();$('dt-cmd').textContent=c;if(!wire||wireBusy)return;const k=wire;wireBusy=true;k.w.write(new TextEncoder().encode((outbox.length?outbox.shift():c)+'\n')).catch(()=>unwire(k,'The connection was lost. Check the power and the cable, then connect again.')).finally(()=>wireBusy=false)}
+const boxed=self!==top,canWire=!boxed&&'serial'in navigator;
+const dtIdle=boxed?'The online app cannot reach USB or Bluetooth. Save a copy, then open that file in Chrome or Edge on a computer.':canWire?'Pair the HC-05 in your computer\u2019s Bluetooth settings first, then connect and pick its port.':'Direct link needs a copy of this app saved on a computer and opened in Chrome or Edge.';
+function drawWire(m){$('dt-link').hidden=!!wire;$('dt-link').disabled=!canWire;$('dt-off').hidden=!wire;$('dt-rate').disabled=!!wire;$('dt-help').textContent=m||dtIdle}
+function unwire(k,m){if(wire!==k)return;wire=null;pad=null;outbox=[];Object.assign(real,{ok:false,arduino:false,adc:null,pumping:false,hand:null});dtStop();where(k.was);drawWire(m);k.close().catch(()=>{})}
+async function linkUp(){try{const port=await navigator.serial.requestPort();await port.open({baudRate:DT.rate==='auto'?(port.getInfo?.().usbVendorId?115200:9600):+DT.rate});const w=port.writable.getWriter(),rd=port.readable.getReader();let buf='';
+  const k=wire={w,was:LIVE,close:async()=>{await rd.cancel().catch(()=>{});rd.releaseLock();w.releaseLock();await port.close()}};
+  (async()=>{try{for(;;){const{value,done}=await rd.read();if(done)break;const p=(buf+new TextDecoder().decode(value)).slice(-300).split('\n');buf=p.pop();for(const t of p)if(t.trim())heard(t.trim())}}catch{}})();
+  port.addEventListener('disconnect',()=>unwire(k,'The rover was disconnected.'));outbox=[];heardAt=-1e9;Object.assign(real,{ok:true,arduino:false,camera:false,adc:null,pumping:false,hand:null});where(true);real.ok=true;dtStop();showLink();drawWire('Connected and stopped. Lift the wheels off the ground, then press Resume. The arrows, water, soil and handbrake on the Drive screen use this link too.');return'yes'}
+ catch(e){if(e.name==='NotFoundError')return'cancelled';drawWire('Could not connect. Close the Arduino Serial Monitor and any other rover page, then try again.');return'failed'}}
+$('dt-link').onclick=linkUp;
+// The Connect Arduino button at home and in the menu
+async function connectArduino(){menu(false);const r=wire||!canWire?'show':await linkUp();if(r==='cancelled')return;show('drive');show('dt');if(r!=='yes')$('dt-h').scrollIntoView()}
+$('ard').onclick=connectArduino;if(!canWire)$('ards').textContent=boxed?'Works in the saved copy. Press to get it.':'Needs Chrome or Edge on a computer';
+$('dt-off').onclick=async()=>{const k=wire;dtStop();for(let i=0;(wireBusy||outbox.length)&&i<30;i++)await new Promise(r=>setTimeout(r,20));if(k&&wire===k){try{await k.w.write(new TextEncoder().encode('S\n'))}catch{}unwire(k,'Disconnected.')}};
+if(boxed)(async()=>{const d=await window.claude?.use?.('downloads');if(!d)return;$('dt-copy').hidden=false;$('dt-copy').onclick=async()=>{try{await d.save({filename:'agri-rover.html',data:PAGE});toast('Open agri-rover.html in Chrome or Edge.')}catch{toast('The copy was not saved.')}}})().catch(()=>{});
+drawWire();setInterval(dtLoop,50);
+
 /* ---------- Tabs and messages ---------- */
-const TABS=['home','drive','photos','setup','switch','calib','report'];
+const TABS=['home','drive','dt','photos','setup','switch','calib','report'];
 // The menu is different at home and once a rover (or the demo) is open. 'add' opens the Add rover form.
-const MENUS={home:[['home','Home'],['add','Add rover'],['setup','Settings'],['report','Report a problem']],
- rover:[['drive','Drive'],['photos','Photos'],['switch','Switch rover'],['calib','Calibration'],['setup','Settings'],['report','Report a problem'],['home','Exit to home']]};
+const MENUS={home:[['home','Home'],['ard','Connect Arduino'],['add','Add rover'],['setup','Settings'],['report','Report a problem']],
+ rover:[['drive','Drive'],['dt','Drivetrain'],['ard','Connect Arduino'],['photos','Photos'],['switch','Switch rover'],['calib','Calibration'],['setup','Settings'],['report','Report a problem'],['home','Exit to home']]};
 let ctx='home',cur='home';
 function drawMenu(){const n=$('nav');n.replaceChildren();
  if(ctx==='rover'){const p=document.createElement('p'),b=document.createElement('b');b.textContent=LIVE?S.name.trim()||'Agri-Rover':'Demo rover';p.append(b,$('link').textContent);n.append(p)}
- for(const [t,l] of MENUS[ctx]){const b=document.createElement('button');b.id='t-'+t;b.textContent=l;if(t===cur)b.setAttribute('aria-current','page');if(t==='home'&&ctx==='rover')b.className='out';
-  b.onclick=()=>{if(t==='add')return addRover();show(t);$('menu').focus({focusVisible:false})};n.append(b)}}
+ for(const [t,l] of MENUS[ctx]){const b=document.createElement('button');b.id='t-'+t;b.textContent=t==='ard'&&wire?'Arduino connected':l;if(t===cur)b.setAttribute('aria-current','page');if(t==='home'&&ctx==='rover')b.className='out';
+  b.onclick=()=>{if(t==='add')return addRover();if(t==='ard')return connectArduino();show(t);$('menu').focus({focusVisible:false})};n.append(b)}}
 function menu(open){$('toast').classList.remove('on');if(open)drawMenu();$('nav').hidden=!open;$('menu').setAttribute('aria-expanded',open);if(open){held.clear();go('')}}
 function show(t){cur=t;if(t==='calib')parked||=[px,pz,yaw];else if(parked){[px,pz,yaw]=parked;parked=null;simOver=free(px,pz)?'':'in'} // calibrating in the demo keeps your place in the field
  if(t==='home')ctx='home';if(t==='drive')ctx='rover';
@@ -734,18 +868,19 @@ function scene(){
  g.drawImage(b,0,0);g.filter='none';
  const n=Math.max(0,(iso-300)/1300)*.34;if(n){g.globalAlpha=n;g.globalCompositeOperation='overlay';g.fillStyle=g.createPattern(noise,'repeat');g.translate(-Math.random()*256|0,-Math.random()*256|0);g.fillRect(0,0,W+256,H+256)}
  g.restore();
+ if(!$('dt').hidden)$('dt-view').getContext('2d').drawImage(cv,0,0,640,360);
  if(!$('calib').hidden)$('eyeC').getContext('2d').drawImage(cv,0,0,640,360);
  if(!$('setup').hidden)$('eyeP').getContext('2d').drawImage(cv,0,0,640,360)}
 let t0=performance.now();
 function tick(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;
- if(!LIVE){const k=1-Math.exp(-dt*(dir==='K'||st.hand?40:dir?9:4));const go=wired(dir);vz+=((go==='F')-(go==='B'))*S.speed/45*k-vz*k;vy+=((go==='R')-(go==='L'))*S.turn/70*k-vy*k;
+ if(!LIVE){const k=1-Math.exp(-dt*(dir==='K'||st.hand?40:dir?9:4));const go=wired(dir);vz+=(mot.on?(mot.L+mot.R)*1.1:((go==='F')-(go==='B'))*S.speed/45)*k-vz*k;vy+=(mot.on?(mot.L-mot.R)*.7:((go==='R')-(go==='L'))*S.turn/70)*k-vy*k;
   if(st.hand&&t-handT<EASE)[vz,vy]=handV.map(v=>v*(1-Math.max(0,t-handT)/EASE));
   yaw+=(vy+vz*demoCal.trim*.012)*dt;
   const d=vz*dt,ox=px,oz=pz,nx=px+Math.sin(yaw)*d,nz=pz+Math.cos(yaw)*d,ok=simOver?inFence:free;if(ok(nx,pz))px=nx;if(ok(px,nz))pz=nz; // slides along beds and the fence
-  if((go==='F'||go==='B')&&Math.abs(d)>.002&&Math.hypot(px-ox,pz-oz)<Math.abs(d)*.8){
-   if(!simOver){vz=0;crash(dir==='F'?'forward':'backward')}else if(t>bump){bump=t+5000;toast('The fence stopped the rover. Turn or back up.')}}
+  if((go==='F'||go==='B'||mot.on)&&Math.abs(d)>.002&&Math.hypot(px-ox,pz-oz)<Math.abs(d)*.8){
+   if(!simOver){const ahead=mot.on?vz>0:dir==='F';vz=0;crash(ahead?'forward':'backward')}else if(t>bump){bump=t+5000;toast('The fence stopped the rover. Turn or back up.')}}
   if(simOver){const inside=!free(px,pz);if(inside){simOver='in';for(const q of PL)if(Math.hypot(q.wx-px,q.wz-pz)<.45)q.down=true}
-   else if(simOver==='in'){simOver='';toast('Clear of the plants. Warnings are back on.')}else if(dir==='F'||dir==='B')overT=t;else if(t-overT>10000)simOver=''}
+   else if(simOver==='in'){simOver='';toast('Clear of the plants. Warnings are back on.')}else if(dir==='F'||dir==='B'||mot.on)overT=t;else if(t-overT>10000)simOver=''}
   const pl=scene.near&&scene.near.plant,was=st.adc,wasPl=scene.last;if(st.pumping&&pl)pl.adc=Math.max(400,pl.adc-dt*20);
   st.adc=pl?pl.adc:null;scene.last=pl; // the pretend sensor reads the plant in front of the rover
   if(st.pumping){if(st.goal!=null&&smi()>=st.goal){stopWater();toast(`Soil reached ${st.goal}%. Water is off.`)}else if(t>wEnd){stopWater();ended()}}
