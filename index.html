@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Agri-Rover control</title>
-<meta name="claude:search" content="Remote control app for a small farming rover. A home screen connects an Arduino, adds a rover, continues with a saved one or opens a demo. Hold the arrow pad to drive forward, backward, left and right, use a brake and a locking handbrake, run the water pump, take pictures, and run three checks: soil moisture, camera, or both together (fusion). A Drivetrain screen has a joystick, left and right motor levers and a direct Arduino link. Photos can be deleted and recovered. A three-bar menu changes between home and driving, and opens screens to switch rover, calibrate it and report a problem. Settings has tabs for speed, watering, camera sensitivity and colours. Settings switches between the real rover and a practice mode with a drawn field of six crops, paths to turn between them, a map and different soil at each plant. A serious warning asks before driving into something or overwatering.">
+<meta name="claude:search" content="Remote control app for a small farming rover. A home screen connects an Arduino, adds a rover, continues with a saved one or opens a demo. Hold the arrow pad to drive forward, backward, left and right, use a brake and a locking handbrake, run the water pump, take pictures, check plant health with the camera, check soil moisture, and press Fusion to combine both results, water the plant and show an alert. A Drivetrain screen has a joystick, left and right motor levers and a direct Arduino link. Photos can be deleted and recovered. A three-bar menu changes between home and driving, and opens screens to switch rover, calibrate it and report a problem. Settings has tabs for speed, watering, camera sensitivity and colours. Settings switches between the real rover and a practice mode with a drawn field of six crops, paths to turn between them, a map and different soil at each plant. A serious warning asks before driving into something or overwatering.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -86,7 +86,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 #act button:active{transform:translateY(2px)}#act button:disabled{opacity:.55}
 #act span{position:relative}#prog{position:absolute;inset:0 auto 0 0;width:0;background:#0006}
 #chk{grid-area:chk;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 16px 0}
-#chk button{min-height:52px;border:0;border-radius:12px;background:#1c7a3a;color:#fff;font-weight:700;font-size:17px;line-height:1.1;padding:5px 6px;text-wrap:balance}#chk button:active{transform:translateY(2px)}#chk button:disabled{opacity:.55}
+#chk button{min-height:52px;border:0;border-radius:12px;background:#1c7a3a;color:#fff;font-weight:700;font-size:17px;line-height:1.1;padding:5px 6px;text-wrap:balance}#chk b,#chk small{display:block}#chk small{font-size:15px;font-weight:500;margin-top:3px}#k-fuse.ready{outline:3px solid var(--ink);outline-offset:2px}#chk button:active{transform:translateY(2px)}#chk button:disabled{opacity:.55}
 #brk{grid-area:brk;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 16px 0}
 #brk button{min-height:52px;border:3px solid var(--ink);border-radius:12px;background:none;font-weight:700;font-size:19px;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:9px;padding:4px 8px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #brk svg{width:20px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:3}#brk svg rect{fill:currentColor}
@@ -95,7 +95,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .lefty #drive{grid-template-areas:"cam cam" "soil soil" "chk chk" "brk brk" "act pad"}.lefty #act{padding:12px 0 12px 16px;align-items:flex-end}
 @media(max-height:520px) and (orientation:landscape){
 #drive,.lefty #drive{grid-template:minmax(0,1fr) auto auto/auto minmax(0,1fr) minmax(120px,18vw);grid-template-areas:"pad cam chk" "pad soil act" "pad brk act"}
-.lefty #drive{grid-template-columns:minmax(120px,18vw) minmax(0,1fr) auto;grid-template-areas:"chk cam pad" "act soil pad" "act brk pad"}#chk,.lefty #chk{grid-template:repeat(3,auto)/minmax(0,1fr);align-content:center;padding:8px 16px 0 12px}.lefty #chk{padding:8px 12px 0 16px}#chk button{min-height:46px}#brk{padding:0 12px 8px}
+.lefty #drive{grid-template-columns:minmax(120px,18vw) minmax(0,1fr) auto;grid-template-areas:"chk cam pad" "act soil pad" "act brk pad"}#chk,.lefty #chk{grid-template:repeat(3,auto)/minmax(0,1fr);align-content:center;padding:8px 16px 0 12px}.lefty #chk{padding:8px 12px 0 16px}#chk button{min-height:46px;padding:4px 6px;line-height:1.05;font-size:16px}#chk small{font-size:14px;margin-top:1px}#chk{gap:6px!important}#brk{padding:0 12px 8px}
 #pad{--u:calc(var(--s,1)*clamp(48px,min(9vw,21dvh),80px))}#act{padding:8px 16px 8px 12px;gap:8px}.lefty #act{padding:8px 12px 8px 16px}#act button{min-height:46px;font-size:18px}#soil{padding:4px 12px 8px}}
 </style>
 <style>
@@ -149,7 +149,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 <div id="flash"></div>
 </div>
 <div id="soil"><div><b id="smi">Soil</b></div><div id="bar"><div id="fill"></div><i id="m1"></i><i id="m2"></i></div></div>
-<div id="chk"><button id="k-soil">Soil moisture check</button><button id="k-cam">Camera check</button><button id="k-fuse">Fusion check</button></div>
+<div id="chk"><button id="k-cam"><b>Check plant health</b><small></small></button><button id="k-soil"><b>Check soil moisture</b><small></small></button><button id="k-fuse"><b>Fusion</b><small></small></button></div>
 <div id="brk"><button id="brake">Brake</button><button id="hand" aria-pressed="false"><svg viewBox="0 0 20 24" aria-hidden="true"><rect x="2" y="11" width="16" height="11" rx="2"/><path id="shackle" d="M5 11V7a5 5 0 0 1 10 0"/></svg><span>Handbrake</span></button></div>
 <div id="ctl"><div id="pad">
 <button id="F" aria-label="Forward"><svg viewBox="0 0 10 9"><path d="M5 0l5 9H0z"/></svg>Forward</button>
@@ -338,12 +338,13 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 <dialog id="box" aria-label="Picture"><img alt=""><div><span></span><a id="save" download hidden>Save picture</a><button id="del">Delete</button><button id="recover">Recover</button><button id="erase">Delete forever</button><button id="shut">Close</button><small id="boxmsg" role="status"></small></div></dialog>
 <style>
 #res{border:0;padding:0;background:var(--panel);color:var(--ink);width:min(94vw,460px);max-height:94dvh;border-radius:12px;overflow-y:auto}
-#res::backdrop{background:#000b}#res img{display:block;width:100%;height:min(34dvh,280px);object-fit:cover;background:#0c140e}
+#res::backdrop{background:#000b}#res img{display:block;width:100%;height:min(25dvh,280px);object-fit:cover;background:#0c140e}
 #res>div{padding:16px 20px 20px}#res h2{font-size:29px}#res p{margin:10px 0 0;font-size:18px}
 #res dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 0}#res dt{font-size:15px}#res dd{margin:0;font-weight:700;font-size:21px;line-height:1.2}
-#res small{display:block;font-size:15px;margin-top:10px}#res footer{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}#rwater{background:var(--water);border-color:var(--water);color:#fff}
+#res.alert h2{color:light-dark(#a81f0c,#ff9a88)}#rt{width:100%;margin-top:14px;border-collapse:collapse;font-size:16px;line-height:1.25}#rt caption{text-align:left;font-size:15px;padding-bottom:4px}#rt th{text-align:left}#rt th,#rt td{padding:5px 8px;border-top:1px solid var(--line)}#rt .on{background:var(--water);color:#fff;font-weight:700}
+#res small{display:block;font-size:15px;margin-top:10px}#res footer{display:flex;gap:10px;margin:6px 0 -20px;padding:10px 0 20px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--panel)}#rwater{background:var(--water);border-color:var(--water);color:#fff}
 </style>
-<dialog id="res" aria-labelledby="rh"><img alt="The picture that was checked"><div><h2 id="rh"></h2><dl><div id="rl"><dt>Leaf</dt><dd id="rleaf"></dd></div><div id="rs"><dt>Soil</dt><dd id="rsoil"></dd></div></dl><p id="rdo"></p><small id="rnote"></small><footer><button class="btn" id="rwater"></button><button class="btn" id="rshut">Close</button></footer></div></dialog>
+<dialog id="res" aria-labelledby="rh"><img alt="The picture that was checked"><div><h2 id="rh"></h2><dl><div id="rl"><dt>Plant health</dt><dd id="rleaf"></dd></div><div id="rs"><dt>Soil</dt><dd id="rsoil"></dd></div></dl><p id="rdo"></p><table id="rt"><caption>Rules table</caption><thead><tr><th>Plant</th><th>Soil</th><th>Water?</th></tr></thead><tbody></tbody></table><small id="rnote"></small><footer><button class="btn" id="rwater"></button><button class="btn" id="rshut">Close</button></footer></div></dialog>
 <style>
 #mapbox{border:0;padding:16px 20px 20px;background:var(--panel);color:var(--ink);width:min(94vw,460px);max-height:94dvh;border-radius:12px;overflow-y:auto}
 #mapbox::backdrop{background:#000b}#mapbox h2{font-size:29px}#mapbox p{margin:8px 0 12px}
@@ -388,7 +389,7 @@ const GROUPS=[
  ['secs','Water for',3,'range',1,15,1,v=>v+' s'],
  ['useTarget','Stop when soil is wet enough',true,'check','','Ends watering early once the soil reaches the target.'],
  ['target','Soil target, healthy plants',40,'range',20,80,1,v=>v+'%','The Water button uses this one too.'],
- ['target2','Soil target, unhealthy plants',35,'range',20,80,1,v=>v+'%','Used after Fusion check finds an unhealthy leaf.'],
+ ['target2','Soil target, unhealthy plants',35,'range',20,80,1,v=>v+'%','Used when Fusion finds an unhealthy plant.'],
  ['dryAt','Soil counts as dry below',30,'range',5,60,1,v=>v+'%']]],
 ['Look',[
  ['name','Rover name','Agri-Rover','text'],
@@ -439,7 +440,7 @@ function showLink(){const l=$('link'),none=LIVE&&!st.ok,ard=LIVE&&st.ok&&!st.ard
  l.dataset.s=LIVE&&st.ok&&st.arduino?'ok':'';
  const t=!LIVE?'Practice mode':none?NONE:ard?wire?'Arduino connected, no sensor readings':'Connected, but the Arduino is not answering':'Rover connected';
  if(l.textContent!==t)l.textContent=t;
- $('nocam').hidden=!none&&!cam;$('nocam').textContent=none?NONE:wire?'The camera needs the Raspberry Pi. Driving, water and soil work from here.':'No camera picture. Check the camera cable on the Raspberry Pi, then restart the rover program.';
+ $('nocam').hidden=!none&&!cam;$('nocam').textContent=none?NONE:wire?wire.usb?'No live picture over the USB cable. Driving, water and soil work from here.':'No live picture over Bluetooth. Check plant health still takes a picture on the Raspberry Pi.':'No camera picture. Check the camera cable on the Raspberry Pi, then restart the rover program.';
  $('live').hidden=!LIVE||none||cam;$('scene').hidden=$('map').hidden=LIVE;
  $('eye').hidden=$('live').hidden;$('eyeP').hidden=LIVE;$('noeye').hidden=!none&&!cam;$('noeye').textContent=none?NONE:'No camera picture';
  if(LIVE&&$('wstate').textContent!==t)$('wstate').textContent=t;
@@ -452,7 +453,7 @@ async function poll(){
  if(LIVE){showLink();showSoil();showWater();showHand();if(!$('calib').hidden)$('cnote').textContent!==''&&document.activeElement!==$('c-trim')&&showCal()}}
  setTimeout(poll,real.pumping?300:1000)}
 function where(toReal){
- if(toReal!==LIVE){allStop();LIVE=toReal;st=LIVE?real:sim;real.ok=false;try{localStorage.setItem('rover-where',LIVE?'real':'practice')}catch{}}
+ if(toReal!==LIVE){dropData();allStop();LIVE=toReal;st=LIVE?real:sim;real.ok=false;try{localStorage.setItem('rover-where',LIVE?'real':'practice')}catch{}}
  for(const [k,on] of [['real',LIVE],['practice',!LIVE]]){$('w-'+k).setAttribute('aria-selected',on);$('w-'+k).tabIndex=on?0:-1;$('wp-'+k).hidden=!on}
  pics=LIVE?realPics:simPics;if(!LIVE){$('live').removeAttribute('src');$('eye').removeAttribute('src')}
  showLink();showSoil();showWater();showHand();showPics();showCal()}
@@ -500,7 +501,7 @@ $('pad').oncontextmenu=e=>e.preventDefault();
 $('stop').onclick=()=>{buzz();allStop()};
 const KEY={ArrowUp:'F',ArrowDown:'B',ArrowLeft:'L',ArrowRight:'R'};
 addEventListener('keydown',e=>{if($('drive').hidden||$('box').open||$('res').open||$('mapbox').open||$('warn').open||e.repeat||e.ctrlKey||e.metaKey)return;
- if(KEY[e.key]){e.preventDefault();press(KEY[e.key])}else if(e.key==='b')brake();else if(e.key==='h')handbrake();else if(e.key==='p')$('shoot').click();else if('123'.includes(e.key))$(['k-soil','k-cam','k-fuse'][e.key-1]).click();else if(e.key==='w')$('water').click();else if(e.key==='Escape')allStop()});
+ if(KEY[e.key]){e.preventDefault();press(KEY[e.key])}else if(e.key==='b')brake();else if(e.key==='h')handbrake();else if(e.key==='p')$('shoot').click();else if('123'.includes(e.key))$(['k-cam','k-soil','k-fuse'][e.key-1]).click();else if(e.key==='w')$('water').click();else if(e.key==='Escape')allStop()});
 addEventListener('keyup',e=>{if(e.key==='b')unbrake();if(KEY[e.key]&&held.has(KEY[e.key]))lift(KEY[e.key])});
 addEventListener('blur',()=>{held.clear();go('')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)allStop()});
@@ -518,7 +519,7 @@ $('water').onclick=()=>{buzz();if(missing())return;st.pumping?stopWater():startW
 const overwater=(v,sick)=>warn('Are you sure you want to water?',`The soil is already at ${Math.round(v)}%. ${sick?'This plant looks unhealthy, and more water could make it worse.':'Too much water can harm this plant.'}`,()=>{if(!missing()&&!st.pumping)startWater(null)});
 async function startWater(goal){const now=st,v=smi();if(goal!=null&&v!=null&&v>=goal)return overwater(v,false);
  try{if(LIVE)await api('water',{on:true,seconds:S.secs,target:goal,dry:S.dry,wet:S.wet});
-  now.pumping=true;now.goal=goal;wStart=performance.now();wEnd=wStart+S.secs*1000;showWater()}catch(e){toast(why(e))}}
+  now.pumping=true;now.goal=goal;wStart=performance.now();wEnd=wStart+S.secs*1000;showWater()}catch(e){toast(why(e));return why(e)}}
 
 /* ---------- Pictures ---------- */
 let realPics=[],simPics=[],pics=[],realBin=[],simBin=[],inBin=false,open1=null;
@@ -553,36 +554,64 @@ $('shoot').onclick=async()=>{if(missing())return;const b=$('shoot');buzz();b.dis
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');showPics();toast('Picture saved to Photos.')}
  catch(e){toast(why(e))}b.disabled=false};
 
-/* ---------- The three checks. Each follows its own column of the rules table in the research plan ---------- */
-const RULES={ // leaf: 'healthy' or 'unhealthy'. dry: true when the soil is below "Soil counts as dry"
- soil:(leaf,dry)=>dry?{water:S.target,say:`Water until the soil reaches ${S.target}%.`}:{say:'No water needed.'},
- cam:leaf=>({say:leaf==='unhealthy'?'Warning: check this plant.':'Nothing to do. The leaf looks healthy.'}),
- fuse:(leaf,dry)=>leaf==='unhealthy'
-  ?dry?{water:S.target2,say:`Give a little water, up to ${S.target2}%, and check this plant.`}:{say:'Do not water. Check this plant, because more water could stress it.'}
-  :dry?{water:S.target,say:`Water until the soil reaches ${S.target}%.`}:{say:'No water needed.'}};
-let resGoal=null,resSick=false;
-function result(mode,src,leaf,sure,problem){const v=smi(),dry=v!=null&&v<S.dryAt,cam=mode!=='soil',soil=mode!=='cam',f=(!cam||leaf)&&(!soil||v!=null)?RULES[mode](leaf,dry):null;
- const L=leaf==='healthy'?'Healthy leaf':'Unhealthy leaf',D=dry?'dry soil':'wet soil',bed=!LIVE&&scene.near?` for the ${scene.near.name.toLowerCase()} bed`:'';
- $('res').querySelector('img').hidden=!cam;if(cam)$('res').querySelector('img').src=src;$('rl').hidden=!cam;$('rs').hidden=!soil;
- $('rh').textContent=cam&&!leaf?'The leaf was not checked':mode==='cam'?L:v==null?(cam?L:'No soil reading'):cam?L+', '+D:D[0].toUpperCase()+D.slice(1);
- $('rleaf').textContent=!leaf?'No result':(leaf==='healthy'?'Healthy':'Unhealthy')+(sure==null?'':`, ${Math.round(sure*100)}% sure`);
- $('rsoil').textContent=v==null?'No reading':`${Math.round(v)}%, ${dry?'dry':'wet'}`;
- $('rdo').textContent=f?f.say:cam&&!leaf?problem:'The soil sensor gave no reading, so there is no watering advice. Check the sensor cable.';
- $('rnote').textContent=[{soil:'Soil moisture check only. It does not look at the leaf.',cam:'Camera check only. It does not know if the soil is dry.',fuse:f?'Fusion check. It used the leaf and the soil together.':'Fusion check. It needs both the leaf and the soil.'}[mode],
-  !LIVE&&`Demo result${bed}${cam?'. It comes from the drawing, not from your leaf model':''}.`,LIVE&&cam&&leaf==='unhealthy'&&'The rover spots symptoms. It does not name a disease.',
-  LIVE&&soil&&v!=null&&!(S.dryOn&&S.wetOn)&&'The soil sensor is not calibrated yet, so this soil number may be wrong.'].filter(Boolean).join(' ');
- resGoal=f&&f.water||null;resSick=cam&&leaf==='unhealthy';$('rwater').hidden=!f||!soil;$('rwater').textContent=resGoal?`Water, stop at ${resGoal}%`:'Water anyway';$('res').showModal()}
-async function check(mode,b){if(missing())return;const name=b.textContent,all=[...$('chk').children];buzz();held.clear();go('');all.forEach(x=>x.disabled=true);b.textContent='Checking';
- try{const n=scene.near;if(!LIVE&&!n)throw Error('No plant in view. Turn toward a plant first.');
-  if(mode==='soil')result(mode);
-  else if(LIVE){const j=await api('check',{time:stamp()},20000);realPics.unshift({name:j.name,src:'/photos/'+j.name});showPics();result(mode,'/photos/'+j.name,j.leaf&&j.leaf.label,j.leaf&&j.leaf.confidence,j.problem)}
-  else{const c=document.createElement('canvas');c.width=640;c.height=480;const w=Math.min(W,Math.max(200,n.w*1.5)),h=w*.75;
-   c.getContext('2d').drawImage(cv,Math.max(0,Math.min(W-w,n.x-w/2)),Math.max(0,Math.min(H-h,n.y-h/2)),w,h,0,0,640,480);
-   const src=c.toDataURL('image/jpeg',.88);simPics.unshift({name:'leaf_'+stamp()+'.jpg',src});showPics();result(mode,src,n.sick?'unhealthy':'healthy',null)}}
- catch(e){toast(why(e))}all.forEach(x=>x.disabled=false);b.textContent=name}
-for(const m of ['soil','cam','fuse'])$('k-'+m).onclick=e=>check(m,e.currentTarget);
+/* ---------- Plant health, soil moisture and fusion, using the rules table in the research plan ----------
+   The first two checks save their result. Fusion uses the two saved results, waters the plant and shows an alert. */
+const KEEP=5*60*1000; // a saved result is too old after 5 minutes
+let data={leaf:null,soil:null},act=null;
+const fresh=x=>x&&performance.now()-x.at<KEEP?x:null,big=t=>t[0].toUpperCase()+t.slice(1);
+function showData(){const l=data.leaf=fresh(data.leaf),q=data.soil=fresh(data.soil),set=(id,t)=>{const e=$(id).lastElementChild;if(e.textContent!==t)e.textContent=t};
+ set('k-cam',l?big(l.v):'Not checked');set('k-soil',q?`${Math.round(q.pct)}%, ${q.pct<S.dryAt?'dry':'wet'}`:'Not checked');set('k-fuse',l&&q?'Ready':l?'Needs soil':q?'Needs plant health':'Needs both');$('k-fuse').classList.toggle('ready',!!(l&&q))}
+function dropData(){data={leaf:null,soil:null};showData()}
+setInterval(showData,5000);
+// One result box for all three. o: head, text, note, src, leaf, sure, pct, alert, btn, act
+// The rules table from the research plan. The blue rows are the ones that fit the results so far
+function rules(leaf,pct){const t=$('rt'),dry=pct==null?null:pct<S.dryAt;t.hidden=!leaf&&dry==null;t.caption.textContent=`Rules table (dry means below ${S.dryAt}%)`;t.tBodies[0].replaceChildren(...[['healthy',0],['healthy',1],['unhealthy',0],['unhealthy',1]].map(([l,d])=>{const r=document.createElement('tr'),on=(!leaf||leaf===l)&&(dry==null||dry===!!d);r.className=on?'on':'';if(on)r.setAttribute('aria-current','true');
+ for(const x of[big(l),d?'Dry':'Wet',d?`Yes, up to ${l==='healthy'?S.target:S.target2}%`:'No'])r.insertCell().textContent=x;return r}))}
+function box(o){const R=$('res'),im=R.querySelector('img');im.hidden=!o.src;if(o.src)im.src=o.src;R.classList.toggle('alert',!!o.alert);
+ $('rh').textContent=o.head;$('rdo').textContent=o.text;$('rnote').textContent=o.note||'';
+ $('rl').hidden=!o.leaf;$('rleaf').textContent=o.leaf?big(o.leaf)+(o.sure==null?'':`, ${Math.round(o.sure*100)}% sure`):'';
+ $('rs').hidden=o.pct==null;$('rsoil').textContent=o.pct==null?'':`${Math.round(o.pct)}%, ${o.pct<S.dryAt?'dry':'wet'}`;
+ $('rwater').hidden=!o.btn;$('rwater').textContent=o.btn||'';rules(o.leaf||o.leaf2,o.pct??o.pct2);act=o.act||null;if(!R.open)R.showModal()}
+const demoNote=()=>LIVE?'':`Demo result${scene.near?` for the ${scene.near.name.toLowerCase()} bed`:''}, not from your leaf model.`;
+const calNote=()=>LIVE&&!(S.dryOn&&S.wetOn)?'The soil sensor is not calibrated yet, so this number may be wrong.':'';
+const inView=()=>{if(!LIVE&&!scene.near)throw Error('No plant in view. Turn toward a plant first.');return scene.near};
+async function checkHealth(){const n=inView();let src,leaf,sure=null,problem='',name='';data.leaf=null;
+ if(LIVE){const j=await api('check',{time:stamp()},40000);if(j.name){src='/photos/'+j.name;realPics.unshift({name:j.name,src})}leaf=j.leaf&&j.leaf.label;sure=j.leaf&&j.leaf.confidence;name=j.leaf&&j.leaf.name||'';problem=j.problem}
+ else{const c=document.createElement('canvas');c.width=640;c.height=480;const w=Math.min(W,Math.max(200,n.w*1.5)),h=w*.75;
+  c.getContext('2d').drawImage(cv,Math.max(0,Math.min(W-w,n.x-w/2)),Math.max(0,Math.min(H-h,n.y-h/2)),w,h,0,0,640,480);
+  src=c.toDataURL('image/jpeg',.88);simPics.unshift({name:'leaf_'+stamp()+'.jpg',src});leaf=n.sick?'unhealthy':'healthy'}
+ showPics();if(!leaf)return box({head:'The plant was not checked',text:problem||'The leaf model gave no answer. Try again.',src});
+ data.leaf={v:leaf,sure,src,at:performance.now(),plant:LIVE?null:n.plant};
+ box({head:leaf==='healthy'?'The plant is healthy':'The plant is unhealthy',alert:leaf!=='healthy',leaf,sure,src,pct2:fresh(data.soil)?.pct,note:demoNote()||(src?'':'Checked over Bluetooth. The picture is saved on the Raspberry Pi.'),
+  text:(leaf==='healthy'?'The leaf looks healthy.':'Warning: check this plant. '+(name&&!/healthy/.test(name)?`The model\u2019s best match is ${name}, but it can be wrong.`:'The rover spots symptoms, but it does not name a disease.'))+(fresh(data.soil)?' Fusion is ready.':' Now check the soil moisture, then press Fusion.')})}
+function checkSoil(){const n=inView(),v=smi();data.soil=null;
+ if(v==null)return box({head:'No soil reading',text:'The soil sensor gave no reading. Check its wires: VCC to 5V, GND to GND and AOUT to A0.'});
+ const dry=v<S.dryAt;data.soil={pct:v,at:performance.now(),plant:LIVE?null:n.plant};
+ box({head:dry?'The soil is dry':'The soil is wet',pct:v,leaf2:fresh(data.leaf)?.v,note:[demoNote(),calNote()].filter(Boolean).join(' '),
+  text:(dry?`On soil alone, this plant needs water up to ${S.target}%.`:'On soil alone, no water is needed.')+(fresh(data.leaf)?' Fusion is ready.':' Now check the plant health, then press Fusion.'),
+  btn:dry?`Water, stop at ${S.target}%`:'Water anyway',act:()=>{$('res').close();if(missing()||st.pumping)return;dry?startWater(S.target):overwater(smi()||0,false);data.soil=null;showData()}})}
+async function fusion(){const l=fresh(data.leaf),q=fresh(data.soil),again=(id,t)=>({btn:t,act:()=>{$('res').close();$(id).click()}});
+ if(!l&&!q)return box({head:'Fusion needs both checks',text:'There is no plant health result and no soil moisture result yet. Check the plant health and the soil moisture first.',...again('k-cam','Check plant health now')});
+ if(!l)return box({head:'Plant health is missing',text:'There is no plant health result yet. Check the plant health first, then press Fusion again.',pct:q.pct,...again('k-cam','Check plant health now')});
+ if(!q)return box({head:'Soil moisture is missing',text:'There is no soil moisture result yet. Check the soil moisture first, then press Fusion again.',leaf:l.v,sure:l.sure,...again('k-soil','Check soil moisture now')});
+ if(l.plant!==q.plant){dropData();return box({head:'Those were two different plants',text:'The plant health and soil results came from different plants. Stay at one plant and do both checks again.',...again('k-cam','Check plant health now')})}
+ const sick=l.v==='unhealthy',dry=q.pct<S.dryAt,goal=sick?S.target2:S.target,flag=sick?' Check this plant for problems.':'';
+ const o={leaf:l.v,sure:l.sure,pct:q.pct,src:l.src,alert:sick,note:[demoNote(),calNote(),'Check both again before you use Fusion on another plant.'].filter(Boolean).join(' ')};
+ dropData(); // these results are used up, so the next plant needs its own
+ if(!dry)return box({...o,head:sick?'Alert: unhealthy plant, wet soil':'Healthy plant, wet soil',text:sick?'No water given, because more water could stress it.'+flag:'No water needed.',btn:'Water anyway',act:()=>{$('res').close();if(!missing()&&!st.pumping)overwater(smi()??q.pct,sick)}});
+ const head=sick?'Alert: unhealthy plant, dry soil':'Alert: healthy plant, dry soil',now=smi();
+ if(now!=null&&now>=goal)return box({...o,head,text:`The soil is already at ${Math.round(now)}% now, so no water was given.`+flag});
+ const bad=st.pumping?'The pump is already running.':await startWater(goal);
+ if(bad)return box({...o,head,alert:true,text:'The plant needs water, but the pump did not start. '+bad+flag});
+ let stopped=false;box({...o,head,text:`Watering now, up to ${goal}%.`+flag,btn:'Stop water',act:()=>{stopped=true;stopWater()}});
+ const mine=$('rdo').textContent,t0=performance.now();let off=0; // say when it is finished, if this alert is still open
+ const w=setInterval(()=>{off=st.pumping?0:off+1;if(off<3&&performance.now()-t0<20000)return;clearInterval(w);if($('rdo').textContent!==mine)return;const v=smi();
+  $('rdo').textContent=(stopped?'You stopped the water.':'Watering finished.')+(v==null?'':` The soil is at ${Math.round(v)}%.`)+(!stopped&&v!=null&&v<goal-1?` The target is ${goal}%. Do both checks again if it needs more.`:'')+flag;$('rwater').hidden=true;act=null},300)}
+async function runCheck(f,b){if(missing())return;const n=b.firstElementChild,name=n.textContent,all=[...$('chk').children];buzz();held.clear();go('');all.forEach(x=>x.disabled=true);n.textContent='Checking';
+ try{await f()}catch(e){toast(why(e))}all.forEach(x=>x.disabled=false);n.textContent=name;showData()}
+$('k-cam').onclick=e=>runCheck(checkHealth,e.currentTarget);$('k-soil').onclick=e=>runCheck(checkSoil,e.currentTarget);$('k-fuse').onclick=e=>runCheck(fusion,e.currentTarget);
 $('rshut').onclick=()=>$('res').close();$('res').onclick=e=>{if(e.target===$('res'))$('res').close()};
-$('rwater').onclick=()=>{$('res').close();if(missing()||st.pumping)return;const v=smi();resGoal?startWater(resGoal):overwater(v||0,resSick)};
+$('rwater').onclick=()=>{const f=act;act=null;f&&f()};
 
 /* ---------- Home: saved rovers ---------- */
 let rovers=[];try{const a=JSON.parse(localStorage.getItem('rover-list')||'[]');if(Array.isArray(a))rovers=a.filter(x=>x&&typeof x.name==='string'&&/^[\w.-]+:\d{1,5}$/.test(x.addr))}catch{}
@@ -720,8 +749,20 @@ function dtLoop(){const now=performance.now(),d=Math.min(.2,(now-dtT)/1000)*2.4;
  const n=dtStopped?'Stopped. Press Resume to drive.':wire?'Connected straight to the Arduino.':LIVE?(st.ok?'Driving through the Raspberry Pi, which only knows forward, backward, left and right.':NONE+'. Press Connect Arduino in the menu, or pick Practice in Settings.'):'Practice mode. This drives the pretend rover.';
  if($('dt-note').textContent!==n)$('dt-note').textContent=n;$('dt-view').hidden=LIVE||!!wire}
 /* Over the direct link the rest of the app talks to the Arduino too, in the same commands the Raspberry Pi uses */
-let pad=null,outbox=[],heardAt=-1e9,rep={at:-1e9};
-function heard(t){const m=/^M(\d+) P([01]) H([01])(?: D\d+ N[01])?$/.exec(t);$('dt-reply').textContent='Rover says: '+t;if(!m)return;
+let pad=null,outbox=[],heardAt=-1e9,rep={at:-1e9},leafNo=Math.random()*1000|0,leafAns=null;
+// Plant health over Bluetooth: Q012 goes app > HC-05 > Arduino > Raspberry Pi. The answer comes back the same way: A, 012, healthy/unhealthy/working/error, a number and a checksum
+const LEAFERR={1:'The Raspberry Pi has no camera picture. Check the camera cable, then restart the rover program.',2:'The leaf model was not found on the Raspberry Pi. leaf_model.py and its files should be in the agri_rover/tomato folder.',3:'TensorFlow Lite is not installed on the Raspberry Pi. The README has the command.',5:'The Raspberry Pi could not understand the leaf model\u2019s answer. Its screen shows what the model said.',6:'The leaf model is not sure what it sees. Move close to one leaf in good light, then try again.'};
+function leafHeard(t){const m=/^A(\d{3})([whue])(\d{3})([0-9a-f]{2})$/.exec(t);if(m&&([...t.slice(0,8)].reduce((n,c)=>n+c.charCodeAt(0),0)&255)===parseInt(m[4],16))leafAns={id:m[1],kind:m[2],n:+m[3]}}
+async function leafByWire(){const k=wire,none=t=>({leaf:null,problem:t});
+ if(k.usb)return none('The Arduino is plugged into this computer, so it cannot reach the Raspberry Pi. Plug the Arduino into the Raspberry Pi and connect here with the HC-05.');
+ const id=String(leafNo=(leafNo+1)%1000).padStart(3,'0'),t0=performance.now();let seen=false;leafAns=null;
+ for(let i=0;;i++){if(i%24===0)outbox.push('Q'+id);await new Promise(r=>setTimeout(r,50));if(wire!==k)return none('The Bluetooth connection was lost.');
+  const a=leafAns&&leafAns.id===id?leafAns:null,s=performance.now()-t0;if(a)seen=true;
+  if(a&&a.kind==='e')return none(LEAFERR[a.n]||'The leaf check failed on the Raspberry Pi. Its screen shows why.');
+  if(a&&a.kind!=='w')return{leaf:{label:a.kind==='h'?'healthy':'unhealthy',confidence:a.n?a.n/100:null}};
+  if(!seen&&s>8000)return none('The Raspberry Pi did not answer. Check that it is on, the rover program is running, and its USB cable is in the Arduino.');
+  if(s>45000)return none('The Raspberry Pi took too long. Try again.')}}
+function heard(t){if(t[0]==='A')return leafHeard(t);const m=/^M(\d+) P([01]) H([01])(?: D\d+ N[01])?$/.exec(t);$('dt-reply').textContent='Rover says: '+t;if(!m)return;
  const now=performance.now(),was=real.pumping;heardAt=now;rep={at:now,P:m[2],H:m[3]};real.adc=+m[1];real.pumping=m[2]==='1';real.hand=m[3]==='1';if(!LIVE)return;
  if(was&&!real.pumping&&now-wStart>800)ended();
  if(real.pumping&&real.goal!=null&&smi()>=real.goal){const g=real.goal;real.goal=null;stopWater();toast(`Soil reached ${g}%. Water is off.`)}
@@ -735,7 +776,8 @@ async function wireApi(path,d){
  if(path==='water'||path==='handbrake'){if(!real.arduino){if(d.on)throw Error('Load the rover_arduino sketch on the Arduino to use this.');outbox.push(path==='water'?'X':'H0');return{}}
   if(path==='handbrake')return tell(d.on?'H1':'H0',r=>r.H===(d.on?'1':'0'));
   return d.on?tell('W'+Math.round(d.seconds*1000),r=>r.P==='1'):tell('X',r=>r.P==='0')}
- throw Error('That needs the Raspberry Pi.')}
+ if(path==='check')return leafByWire();
+ throw Error('Open the app from the Raspberry Pi\u2019s Wi-Fi address to take and see pictures.')}
 /* The direct link: one line, "D,left,right", 20 times a second */
 function dtCmd(){const t=DT.trim/100,f=(v,inv)=>Math.abs(v)<.005?0:Math.round(Math.sign(v)*(DT.min+(100-DT.min)*Math.abs(v))*2.55)*(inv?-1:1);let l=mot.L*(1-Math.max(0,-t)),r=mot.R*(1-Math.max(0,t));if(DT.swap)[l,r]=[r,l];return`D,${f(l,DT.invL)},${f(r,DT.invR)}`}
 function wireSend(){const c=dtCmd();$('dt-cmd').textContent=c;if(!wire||wireBusy)return;const k=wire;wireBusy=true;k.w.write(new TextEncoder().encode((outbox.length?outbox.shift():c)+'\n')).catch(()=>unwire(k,'The connection was lost. Check the power and the cable, then connect again.')).finally(()=>wireBusy=false)}
@@ -744,7 +786,7 @@ const dtIdle=boxed?'The online app cannot reach USB or Bluetooth. Save a copy, t
 function drawWire(m){$('dt-link').hidden=!!wire;$('dt-link').disabled=!canWire;$('dt-off').hidden=!wire;$('dt-rate').disabled=!!wire;$('dt-help').textContent=m||dtIdle}
 function unwire(k,m){if(wire!==k)return;wire=null;pad=null;outbox=[];Object.assign(real,{ok:false,arduino:false,adc:null,pumping:false,hand:null});dtStop();where(k.was);drawWire(m);k.close().catch(()=>{})}
 async function linkUp(){try{const port=await navigator.serial.requestPort();await port.open({baudRate:DT.rate==='auto'?(port.getInfo?.().usbVendorId?115200:9600):+DT.rate});const w=port.writable.getWriter(),rd=port.readable.getReader();let buf='';
-  const k=wire={w,was:LIVE,close:async()=>{await rd.cancel().catch(()=>{});rd.releaseLock();w.releaseLock();await port.close()}};
+  const k=wire={w,was:LIVE,usb:!!port.getInfo?.().usbVendorId,close:async()=>{await rd.cancel().catch(()=>{});rd.releaseLock();w.releaseLock();await port.close()}};
   (async()=>{try{for(;;){const{value,done}=await rd.read();if(done)break;const p=(buf+new TextDecoder().decode(value)).slice(-300).split('\n');buf=p.pop();for(const t of p)if(t.trim())heard(t.trim())}}catch{}})();
   port.addEventListener('disconnect',()=>unwire(k,'The rover was disconnected.'));outbox=[];heardAt=-1e9;Object.assign(real,{ok:true,arduino:false,camera:false,adc:null,pumping:false,hand:null});where(true);real.ok=true;dtStop();showLink();drawWire('Connected and stopped. Lift the wheels off the ground, then press Resume. The arrows, water, soil and handbrake on the Drive screen use this link too.');return'yes'}
  catch(e){if(e.name==='NotFoundError')return'cancelled';drawWire('Could not connect. Close the Arduino Serial Monitor and any other rover page, then try again.');return'failed'}}
@@ -890,7 +932,7 @@ function tick(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;
  requestAnimationFrame(tick)}
 
 drawSettings();apply();{const keepS=S;S={...DEF};scene();S=keepS;$('field').getContext('2d').drawImage(cv,0,0)}
-section('Rover');where(HOST&&location.hash==='#drive'?true:LIVE);show(HOST&&location.hash==='#drive'?'drive':'home');if(HOST)poll();
+section('Rover');where(HOST&&location.hash==='#drive'?true:LIVE);show(HOST&&location.hash==='#drive'?'drive':'home');showData();if(HOST)poll();
 requestAnimationFrame(tick);
 }
 </script>
