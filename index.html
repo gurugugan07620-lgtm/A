@@ -577,9 +577,10 @@ $('erase').onclick=()=>{if(!sureErase){sureErase=1;$('erase').textContent='Sure?
 let sureEmpty=0;$('empty').onclick=()=>{const b=$('empty');if(!sureEmpty){sureEmpty=1;b.textContent='Sure? They cannot be recovered';setTimeout(()=>{sureEmpty=0;b.textContent='Delete all forever'},4000);return}sureEmpty=0;b.textContent='Delete all forever';photoDo('erase',[...bin()])};
 $('last').onclick=()=>pics[0]&&open_(pics[0]);
 $('shoot').onclick=async()=>{if(missing())return;const b=$('shoot');buzz();b.disabled=true;
- try{const name=LIVE?(await api('photo',{time:stamp()},8000)).name:'leaf_'+stamp()+'.jpg';
+ if(LIVE)toast('Focusing. Keep still.');
+ try{const j=LIVE?await api('photo',{time:stamp()},25000):{name:'leaf_'+stamp()+'.jpg'},name=j.name;
   pics.unshift({name,src:LIVE?'/photos/'+name:$('scene').toDataURL('image/jpeg',.85)});
-  const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');showPics();if(LIVE)loadPhotos();toast('Picture saved to Photos.')}
+  const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');showPics();if(LIVE)loadPhotos();toast(j.focus?.blurry?'Saved, but the picture is blurry. Keep still, in good light, and try again.':'Picture saved to Photos.')}
  catch(e){toast(why(e))}b.disabled=false};
 
 /* ---------- Plant health, soil moisture and fusion, using the rules table in the research plan ----------
@@ -608,7 +609,7 @@ async function checkHealth(){const n=inView();let src,leaf,sure=null,problem='',
  else{const c=document.createElement('canvas');c.width=640;c.height=480;const w=Math.min(W,Math.max(200,n.w*1.5)),h=w*.75;
   c.getContext('2d').drawImage(cv,Math.max(0,Math.min(W-w,n.x-w/2)),Math.max(0,Math.min(H-h,n.y-h/2)),w,h,0,0,640,480);
   src=c.toDataURL('image/jpeg',.88);simPics.unshift({name:'leaf_'+stamp()+'.jpg',src});leaf=n.sick?'unhealthy':'healthy'}
- showPics();if(!leaf)return box({head:'The plant was not checked',text:problem||'The leaf model gave no answer. Try again.',src});
+ showPics();if(!leaf)return box({head:/^No leaf found/.test(problem)?'No leaf found':/blurry/.test(problem)?'The photo is blurry':'The plant was not checked',text:problem.replace(/^No leaf found\. /,'')||'The leaf model gave no answer. Try again.',src});
  data.leaf={v:leaf,sure,src,at:performance.now(),plant:LIVE?null:n.plant};
  box({head:leaf==='healthy'?'The plant is healthy':'The plant is unhealthy',alert:leaf!=='healthy',leaf,sure,src,pct2:fresh(data.soil)?.pct,note:demoNote()||(src?'':'Checked over Bluetooth. The picture is saved on the Raspberry Pi.'),
   text:(leaf==='healthy'?'The leaf looks healthy.':'Warning: check this plant. '+(name&&!/healthy/.test(name)?`The model\u2019s best match is ${name}, but it can be wrong.`:'The rover spots symptoms, but it does not name a disease.'))+(fresh(data.soil)?' Fusion is ready.':' Now check the soil moisture, then press Fusion.')})}
@@ -620,7 +621,7 @@ function savedShow(p){saved1=p;$('sv-img').src=p.src;$('sv-img').alt='Your photo
 function savedLock(on){savedBusy=on;$('sv-go').disabled=on;$('sv-pick').querySelectorAll('button').forEach(b=>b.disabled=on)}
 async function checkSaved(){if(savedBusy)return;const p=saved1,bad=t=>savedSay('The photo was not checked',t,true);buzz();held.clear();go('');data.leaf=null;showData();
  if(!LIVE)return bad('This is the demo, which has no leaf model. Open your real rover, or press Connect Arduino, then try again.');
- if(!st.ok)return bad('No rover is connected. For Bluetooth, press the three bars, then Connect Arduino. For Wi-Fi, open the app from the Raspberry Pi.');
+ if(!st.ok)return bad(HOST?'The Raspberry Pi is not answering. Check that it is on and that you are on the same Wi-Fi.':'No rover is connected. For Bluetooth, press the three bars, then Connect Arduino. For Wi-Fi, open the app from the Raspberry Pi.');
  savedLock(true);savedSay('Checking','The Raspberry Pi is checking this photo.');
  try{const j=await api('check-saved',{name:p.name,code:p.code},40000);if(!j.leaf)throw Error(j.problem||'The leaf model gave no answer. Try again.');
   const leaf=j.leaf.label,sure=j.leaf.confidence,soil=fresh(data.soil);data.leaf={v:leaf,sure,src:p.src,at:performance.now(),plant:null,test:true};
@@ -799,7 +800,7 @@ function dtLoop(){const now=performance.now(),d=Math.min(.2,(now-dtT)/1000)*2.4;
 let pad=null,outbox=[],heardAt=-1e9,rep={at:-1e9},leafNo=Math.random()*1000|0,leafAns=null;
 // A saved photo uses its letter, a to j, for the first digit: Qa12.
 // Plant health over Bluetooth: Q012 goes app > HC-05 > Arduino > Raspberry Pi. The answer comes back the same way: A, 012, healthy/unhealthy/working/error, a number and a checksum
-const LEAFERR={1:'The Raspberry Pi has no camera picture. Check the camera cable, then restart the rover program.',2:'The leaf model was not found on the Raspberry Pi. leaf_model.py and its files should be in the model folder of the app.',3:'TensorFlow Lite is not installed on the Raspberry Pi. The README has the command.',5:'The Raspberry Pi could not understand the leaf model\u2019s answer. Its screen shows what the model said.',7:'This saved photo is missing on the Raspberry Pi. Copy the saved_photos folder there again.',6:'The leaf model is not sure what it sees. Move close to one leaf in good light, then try again.'};
+const LEAFERR={9:'No leaf found. The middle of the photo has almost no green or yellow. Fill the middle with one tomato leaf and try again. If it is a real leaf that has turned all brown, the model cannot check it, so treat that plant as unhealthy.',8:'The photo is blurry, so the model did not check it. Hold the camera still, about 15 to 30 cm from the leaf and in good light, then try again.',1:'The Raspberry Pi has no camera picture. Check the camera cable, then restart the rover program.',2:'The leaf model was not found on the Raspberry Pi. leaf_model.py and its files should be in the model folder of the app.',3:'TensorFlow Lite is not installed on the Raspberry Pi. The README has the command.',5:'The Raspberry Pi could not understand the leaf model\u2019s answer. Its screen shows what the model said.',7:'This saved photo is missing on the Raspberry Pi. Copy the saved_photos folder there again.',6:'The leaf model is not sure what it sees. Move close to one leaf in good light, then try again.'};
 function leafHeard(t){const m=/^A([\da-j]\d\d)([whue])(\d{3})([0-9a-f]{2})$/.exec(t);if(m&&([...t.slice(0,8)].reduce((n,c)=>n+c.charCodeAt(0),0)&255)===parseInt(m[4],16))leafAns={id:m[1],kind:m[2],n:+m[3]}}
 async function leafByWire(code=''){const k=wire,none=t=>({leaf:null,problem:t});
  if(k.usb)return none('The Arduino is plugged into this computer, so it cannot reach the Raspberry Pi. Plug the Arduino into the Raspberry Pi and connect here with the HC-05.');
@@ -830,9 +831,10 @@ async function wireApi(path,d){
 /* The direct link: one line, "D,left,right", 20 times a second */
 function dtCmd(){const t=DT.trim/100,f=(v,inv)=>Math.abs(v)<.005?0:Math.round(Math.sign(v)*(DT.min+(100-DT.min)*Math.abs(v))*2.55)*(inv?-1:1);let l=mot.L*(1-Math.max(0,-t)),r=mot.R*(1-Math.max(0,t));if(DT.swap)[l,r]=[r,l];return`D,${f(l,DT.invL)},${f(r,DT.invR)}`}
 function wireSend(){const c=dtCmd();$('dt-cmd').textContent=c;if(!wire||wireBusy)return;const k=wire;wireBusy=true;k.w.write(new TextEncoder().encode((outbox.length?outbox.shift():c)+'\n')).catch(()=>unwire(k,'The connection was lost. Check the power and the cable, then connect again.')).finally(()=>wireBusy=false)}
-const boxed=self!==top,canWire=!boxed&&'serial'in navigator;
-const dtIdle=boxed?'The online app cannot reach USB or Bluetooth. Save a copy, then open that file in Chrome or Edge on a computer.':canWire?'Pair the HC-05 in your computer\u2019s Bluetooth settings first, then connect and pick its port.':'Direct link needs a copy of this app saved on a computer and opened in Chrome or Edge.';
-function drawWire(m){$('dt-link').hidden=!!wire;$('dt-link').disabled=!canWire;$('dt-off').hidden=!wire;$('dt-rate').disabled=!!wire;$('dt-help').textContent=m||dtIdle}
+const ON_PI=!HOST&&/^Linux (a|arm)/.test(navigator.platform)&&!/Android/.test(navigator.userAgent); // this file was opened on the Raspberry Pi itself
+const boxed=self!==top,canWire=!boxed&&!HOST&&!ON_PI&&'serial'in navigator; // the Arduino's USB port can only have one user, and the rover program on the Pi needs it
+const dtIdle=HOST?'You do not need to connect anything here. This page already reaches the Arduino through the Raspberry Pi.':ON_PI?'You are on the Raspberry Pi, and its rover program already uses the Arduino. Open http://localhost:8000 in this browser instead.':boxed?'The online app cannot reach USB or Bluetooth. Save a copy, then open that file in Chrome or Edge on a computer.':canWire?'Pair the HC-05 in your computer\u2019s Bluetooth settings first, then connect and pick its port.':'Direct link needs a copy of this app saved on a computer and opened in Chrome or Edge.';
+function drawWire(m){$('dt-link').hidden=!!wire||HOST;$('dt-link').disabled=!canWire;$('dt-off').hidden=!wire;$('dt-rate').disabled=!!wire;$('dt-help').textContent=m||dtIdle}
 function unwire(k,m){if(wire!==k)return;wire=null;pad=null;outbox=[];Object.assign(real,{ok:false,arduino:false,adc:null,pumping:false,hand:null});dtStop();where(k.was);drawWire(m);k.close().catch(()=>{})}
 async function linkUp(){try{const port=await navigator.serial.requestPort();await port.open({baudRate:DT.rate==='auto'?(port.getInfo?.().usbVendorId?115200:9600):+DT.rate});const w=port.writable.getWriter(),rd=port.readable.getReader();let buf='';
   const k=wire={w,was:LIVE,usb:!!port.getInfo?.().usbVendorId,close:async()=>{await rd.cancel().catch(()=>{});rd.releaseLock();w.releaseLock();await port.close()}};
@@ -842,7 +844,7 @@ async function linkUp(){try{const port=await navigator.serial.requestPort();awai
 $('dt-link').onclick=linkUp;
 // The Connect Arduino button at home and in the menu
 async function connectArduino(){menu(false);const r=wire||!canWire?'show':await linkUp();if(r==='cancelled')return;show('drive');show('dt');if(r!=='yes')$('dt-h').scrollIntoView()}
-$('ard').onclick=connectArduino;if(!canWire)$('ards').textContent=boxed?'Works in the saved copy. Press to get it.':'Needs Chrome or Edge on a computer';
+$('ard').hidden=HOST;$('ard').onclick=connectArduino;if(!canWire)$('ards').textContent=ON_PI?'Not on the Raspberry Pi. Open http://localhost:8000':boxed?'Works in the saved copy. Press to get it.':'Needs Chrome or Edge on a computer';
 $('dt-off').onclick=async()=>{const k=wire;dtStop();for(let i=0;(wireBusy||outbox.length)&&i<30;i++)await new Promise(r=>setTimeout(r,20));if(k&&wire===k){try{await k.w.write(new TextEncoder().encode('S\n'))}catch{}unwire(k,'Disconnected.')}};
 if(boxed)(async()=>{const d=await window.claude?.use?.('downloads');if(!d)return;$('dt-copy').hidden=false;$('dt-copy').onclick=async()=>{try{await d.save({filename:'agri-rover.html',data:PAGE});toast('Open agri-rover.html in Chrome or Edge.')}catch{toast('The copy was not saved.')}}})().catch(()=>{});
 drawWire();setInterval(dtLoop,50);
@@ -852,6 +854,7 @@ const TABS=['home','drive','dt','photos','tests','setup','switch','calib','repor
 // The menu is different at home and once a rover (or the demo) is open. 'add' opens the Add rover form.
 const MENUS={home:[['home','Home'],['ard','Connect Arduino'],['add','Add rover'],['setup','Settings'],['report','Report a problem']],
  rover:[['drive','Drive'],['dt','Drivetrain'],['ard','Connect Arduino'],['photos','Photos'],['tests','Check saved photos'],['switch','Switch rover'],['calib','Calibration'],['setup','Settings'],['report','Report a problem'],['home','Exit to home']]};
+if(HOST)for(const k in MENUS)MENUS[k]=MENUS[k].filter(x=>x[0]!=='ard');
 let ctx='home',cur='home';
 function drawMenu(){const n=$('nav');n.replaceChildren();
  if(ctx==='rover'){const p=document.createElement('p'),b=document.createElement('b');b.textContent=LIVE?S.name.trim()||'Agri-Rover':'Demo rover';p.append(b,$('link').textContent);n.append(p)}
