@@ -361,7 +361,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 #res.alert h2{color:light-dark(#a81f0c,#ff9a88)}#rt{width:100%;margin-top:14px;border-collapse:collapse;font-size:16px;line-height:1.25}#rt caption{text-align:left;font-size:15px;padding-bottom:4px}#rt th{text-align:left}#rt th,#rt td{padding:5px 8px;border-top:1px solid var(--line)}#rt .on{background:var(--water);color:#fff;font-weight:700}
 #res small{display:block;font-size:15px;margin-top:10px}#res footer{display:flex;gap:10px;margin:6px 0 -20px;padding:10px 0 20px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--panel)}#rwater{background:var(--water);border-color:var(--water);color:#fff}
 </style>
-<dialog id="res" aria-labelledby="rh"><img alt="The picture that was checked"><div><h2 id="rh"></h2><dl><div id="rl"><dt>Plant health</dt><dd id="rleaf"></dd></div><div id="rs"><dt>Soil</dt><dd id="rsoil"></dd></div></dl><p id="rdo"></p><table id="rt"><caption>Rules table</caption><thead><tr><th>Plant</th><th>Soil</th><th>Water?</th></tr></thead><tbody></tbody></table><small id="rnote"></small><footer><button class="btn" id="rwater"></button><button class="btn" id="rshut">Close</button></footer></div></dialog>
+<dialog id="res" aria-labelledby="rh"><img alt="The picture that was checked"><div><h2 id="rh"></h2><dl><div id="rl"><dt>Plant health</dt><dd id="rleaf"></dd></div><div id="rs"><dt>Soil</dt><dd id="rsoil"></dd></div></dl><p id="rdo"></p><table id="rt"><caption>Rules table</caption><thead><tr><th>Plant</th><th>Soil</th><th>Water?</th></tr></thead><tbody></tbody></table><small id="rnote"></small><footer><button class="btn" id="rwater"></button><button class="btn" id="rno" hidden></button><button class="btn" id="rshut">Close</button></footer></div></dialog>
 <style>
 #mapbox{border:0;padding:16px 20px 20px;background:var(--panel);color:var(--ink);width:min(94vw,460px);max-height:94dvh;border-radius:12px;overflow-y:auto}
 #mapbox::backdrop{background:#000b}#mapbox h2{font-size:29px}#mapbox p{margin:8px 0 12px}
@@ -586,10 +586,10 @@ $('shoot').onclick=async()=>{if(missing())return;const b=$('shoot');buzz();b.dis
 /* ---------- Plant health, soil moisture and fusion, using the rules table in the research plan ----------
    The first two checks save their result. Fusion uses the two saved results, waters the plant and shows an alert. */
 const KEEP=5*60*1000; // a saved result is too old after 5 minutes
-let data={leaf:null,soil:null},act=null;
+let data={leaf:null,soil:null},act=null,noAct=null;
 const fresh=x=>x&&performance.now()-x.at<KEEP?x:null,big=t=>t[0].toUpperCase()+t.slice(1);
 function showData(){const l=data.leaf=fresh(data.leaf),q=data.soil=fresh(data.soil),set=(id,t)=>{const e=$(id).lastElementChild;if(e.textContent!==t)e.textContent=t};
- set('k-cam',l?big(l.v):'Not checked');set('k-soil',q?`${Math.round(q.pct)}%, ${q.pct<S.dryAt?'dry':'wet'}`:'Not checked');set('k-fuse',l&&q?'Ready':l?'Needs soil':q?'Needs plant health':'Needs both');$('k-fuse').classList.toggle('ready',!!(l&&q))}
+ set('k-cam',l?big(l.v)+(l.by?' (your answer)':''):'Not checked');set('k-soil',q?`${Math.round(q.pct)}%, ${q.pct<S.dryAt?'dry':'wet'}`:'Not checked');set('k-fuse',l&&q?'Ready':l?'Needs soil':q?'Needs plant health':'Needs both');$('k-fuse').classList.toggle('ready',!!(l&&q))}
 function dropData(){data={leaf:null,soil:null};showData()}
 setInterval(showData,5000);
 // One result box for all three. o: head, text, note, src, leaf, sure, pct, alert, btn, act
@@ -598,14 +598,24 @@ function rules(leaf,pct){const t=$('rt'),dry=pct==null?null:pct<S.dryAt;t.hidden
  for(const x of[big(l),d?'Dry':'Wet',d?`Yes, up to ${l==='healthy'?S.target:S.target2}%`:'No'])r.insertCell().textContent=x;return r}))}
 function box(o){const R=$('res'),im=R.querySelector('img');im.hidden=!o.src;if(o.src)im.src=o.src;R.classList.toggle('alert',!!o.alert);
  $('rh').textContent=o.head;$('rdo').textContent=o.text;$('rnote').textContent=o.note||'';
- $('rl').hidden=!o.leaf;$('rleaf').textContent=o.leaf?big(o.leaf)+(o.sure==null?'':`, ${Math.round(o.sure*100)}% sure`):'';
+ $('rl').hidden=!o.leaf;$('rleaf').textContent=o.leaf?big(o.leaf)+(o.by?', your answer':o.sure==null?'':`, ${Math.round(o.sure*100)}% sure`):'';
  $('rs').hidden=o.pct==null;$('rsoil').textContent=o.pct==null?'':`${Math.round(o.pct)}%, ${o.pct<S.dryAt?'dry':'wet'}`;
- $('rwater').hidden=!o.btn;$('rwater').textContent=o.btn||'';rules(o.leaf||o.leaf2,o.pct??o.pct2);act=o.act||null;if(!R.open)R.showModal()}
+ $('rwater').hidden=!o.btn;$('rwater').textContent=o.btn||'';$('rno').hidden=!o.no;$('rno').textContent=o.no||'';noAct=o.noAct||null;$('rshut').hidden=!!o.no;rules(o.leaf||o.leaf2,o.pct??o.pct2);act=o.act||null;if(!R.open)R.showModal()}
 const demoNote=()=>LIVE?'':`Demo result${scene.near?` for the ${scene.near.name.toLowerCase()} bed`:''}, not from your leaf model.`;
 const calNote=()=>LIVE&&!(S.dryOn&&S.wetOn)?'The soil sensor is not calibrated yet, so this number may be wrong.':'';
 const inView=()=>{if(!LIVE&&!scene.near)throw Error('No plant in view. Turn toward a plant first.');return scene.near};
+// A mostly brown photo can be a dead leaf or a paper bag, so the person decides. This is their answer, not the model's
+function askBrown(name,src){const live=wire;let busy=false;const say=async yes=>{if(busy)return;busy=true;$('rwater').disabled=$('rno').disabled=true;
+  try{if(wire!==live)throw Error('The connection changed. Check the plant again.');const j=await api('brown',{name,leaf:yes},12000);if(j.problem)throw Error(j.problem);
+   if(yes){data.leaf={v:'unhealthy',sure:null,src,at:performance.now(),plant:null,by:true};const soil=fresh(data.soil);
+    box({head:'Brown leaf: unhealthy',alert:true,leaf:'unhealthy',by:true,src,pct2:soil?.pct,text:'You said this is a tomato leaf, and a brown leaf counts as unhealthy.'+(soil?' Fusion is ready.':' Now check the soil moisture, then press Fusion.'),note:'This is your answer. The leaf model did not check this photo.'})}
+   else{$('res').close();toast('No result kept. Point the camera at a tomato leaf and check again.')}}
+  catch(e){box({head:'Your answer was not saved',alert:true,src,text:why(e)+' Check the plant again.'})}
+  $('rwater').disabled=$('rno').disabled=false;showData()};
+ box({head:'Is this a tomato leaf?',src,text:src?'The photo is mostly brown, so the model did not check it. It could be a dead leaf, or something else.':'The camera took a photo that is mostly brown, so the model did not check it. The photo cannot be shown over Bluetooth, so look at what is in front of the camera. Is it a tomato leaf?',
+  note:'Yes counts as unhealthy, and Fusion can use it. No keeps no result.',btn:'Yes, it is a leaf',act:()=>say(true),no:'No, it is not',noAct:()=>say(false)})}
 async function checkHealth(){const n=inView();let src,leaf,sure=null,problem='',name='';data.leaf=null;
- if(LIVE){const j=await api('check',{time:stamp()},40000);if(j.name){src='/photos/'+j.name;realPics.unshift({name:j.name,src});loadPhotos()}leaf=j.leaf&&j.leaf.label;sure=j.leaf&&j.leaf.confidence;name=j.leaf&&j.leaf.name||'';problem=j.problem}
+ if(LIVE){const j=await api('check',{time:stamp()},40000);if(j.name){src='/photos/'+j.name;realPics.unshift({name:j.name,src});loadPhotos()}leaf=j.leaf&&j.leaf.label;sure=j.leaf&&j.leaf.confidence;name=j.leaf&&j.leaf.name||'';problem=j.problem;if(j.ask){showPics();return askBrown(j.name,src)}}
  else{const c=document.createElement('canvas');c.width=640;c.height=480;const w=Math.min(W,Math.max(200,n.w*1.5)),h=w*.75;
   c.getContext('2d').drawImage(cv,Math.max(0,Math.min(W-w,n.x-w/2)),Math.max(0,Math.min(H-h,n.y-h/2)),w,h,0,0,640,480);
   src=c.toDataURL('image/jpeg',.88);simPics.unshift({name:'leaf_'+stamp()+'.jpg',src});leaf=n.sick?'unhealthy':'healthy'}
@@ -644,7 +654,7 @@ async function fusion(){const l=fresh(data.leaf),q=fresh(data.soil),again=(id,t)
  if(!q)return box({head:'Soil moisture is missing',text:'There is no soil moisture result yet. Check the soil moisture first, then press Fusion again.',leaf:l.v,sure:l.sure,...again('k-soil','Check soil moisture now')});
  if(l.plant!==q.plant){dropData();return box({head:'Those were two different plants',text:'The plant health and soil results came from different plants. Stay at one plant and do both checks again.',...again('k-cam','Check plant health now')})}
  const sick=l.v==='unhealthy',dry=q.pct<S.dryAt,goal=sick?S.target2:S.target,flag=sick?' Check this plant for problems.':'';
- const o={leaf:l.v,sure:l.sure,pct:q.pct,src:l.src,alert:sick,note:[l.test?'Test with a saved photo.':'',demoNote(),calNote(),'Check both again before you use Fusion on another plant.'].filter(Boolean).join(' ')};
+ const o={leaf:l.v,sure:l.sure,by:l.by,pct:q.pct,src:l.src,alert:sick,note:[l.test?'Test with a saved photo.':'',l.by?'Plant health is your answer, not the model\u2019s.':'',demoNote(),calNote(),'Check both again before you use Fusion on another plant.'].filter(Boolean).join(' ')};
  dropData(); // these results are used up, so the next plant needs its own
  if(!dry)return box({...o,head:sick?'Alert: unhealthy plant, wet soil':'Healthy plant, wet soil',text:sick?'No water given, because more water could stress it.'+flag:'No water needed.',btn:'Water anyway',act:()=>{$('res').close();if(!missing()&&!st.pumping)overwater(smi()??q.pct,sick,!!l.test)}});
  const head=sick?'Alert: unhealthy plant, dry soil':'Alert: healthy plant, dry soil',now=smi();
@@ -659,7 +669,7 @@ async function runCheck(f,b){if(missing())return;const n=b.firstElementChild,nam
  try{await f()}catch(e){toast(why(e))}all.forEach(x=>x.disabled=false);n.textContent=name;showData()}
 $('k-cam').onclick=e=>runCheck(checkHealth,e.currentTarget);$('k-soil').onclick=e=>runCheck(checkSoil,e.currentTarget);$('k-fuse').onclick=e=>runCheck(fusion,e.currentTarget);
 $('rshut').onclick=()=>$('res').close();$('res').onclick=e=>{if(e.target===$('res'))$('res').close()};
-$('rwater').onclick=()=>{const f=act;act=null;f&&f()};
+$('rwater').onclick=()=>{const f=act;act=null;f&&f()};$('rno').onclick=()=>{const f=noAct;noAct=null;f&&f()};
 
 /* ---------- Home: saved rovers ---------- */
 let rovers=[];try{const a=JSON.parse(localStorage.getItem('rover-list')||'[]');if(Array.isArray(a))rovers=a.filter(x=>x&&typeof x.name==='string'&&/^[\w.-]+:\d{1,5}$/.test(x.addr))}catch{}
@@ -800,16 +810,16 @@ function dtLoop(){const now=performance.now(),d=Math.min(.2,(now-dtT)/1000)*2.4;
 let pad=null,outbox=[],heardAt=-1e9,rep={at:-1e9},leafNo=Math.random()*1000|0,leafAns=null;
 // A saved photo uses its letter, a to j, for the first digit: Qa12.
 // Plant health over Bluetooth: Q012 goes app > HC-05 > Arduino > Raspberry Pi. The answer comes back the same way: A, 012, healthy/unhealthy/working/error, a number and a checksum
-const LEAFERR={9:'No leaf found. The middle of the photo has almost no green or yellow. Fill the middle with one tomato leaf and try again. If it is a real leaf that has turned all brown, the model cannot check it, so treat that plant as unhealthy.',8:'The photo is blurry, so the model did not check it. Hold the camera still, about 15 to 30 cm from the leaf and in good light, then try again.',1:'The Raspberry Pi has no camera picture. Check the camera cable, then restart the rover program.',2:'The leaf model was not found on the Raspberry Pi. leaf_model.py and its files should be in the model folder of the app.',3:'TensorFlow Lite is not installed on the Raspberry Pi. The README has the command.',5:'The Raspberry Pi could not understand the leaf model\u2019s answer. Its screen shows what the model said.',7:'This saved photo is missing on the Raspberry Pi. Copy the saved_photos folder there again.',6:'The leaf model is not sure what it sees. Move close to one leaf in good light, then try again.'};
-function leafHeard(t){const m=/^A([\da-j]\d\d)([whue])(\d{3})([0-9a-f]{2})$/.exec(t);if(m&&([...t.slice(0,8)].reduce((n,c)=>n+c.charCodeAt(0),0)&255)===parseInt(m[4],16))leafAns={id:m[1],kind:m[2],n:+m[3]}}
+const LEAFERR={11:'The Raspberry Pi has no brown photo to save your answer for. Check the plant again.',9:'No leaf found. The middle of the photo is not green, yellow or brown. Fill the middle with one tomato leaf and try again.',8:'The photo is blurry, so the model did not check it. Hold the camera still, about 15 to 30 cm from the leaf and in good light, then try again.',1:'The Raspberry Pi has no camera picture. Check the camera cable, then restart the rover program.',2:'The leaf model was not found on the Raspberry Pi. leaf_model.py and its files should be in the model folder of the app.',3:'TensorFlow Lite is not installed on the Raspberry Pi. The README has the command.',5:'The Raspberry Pi could not understand the leaf model\u2019s answer. Its screen shows what the model said.',7:'This saved photo is missing on the Raspberry Pi. Copy the saved_photos folder there again.',6:'The leaf model is not sure what it sees. Move close to one leaf in good light, then try again.'};
+function leafHeard(t){const m=/^A([\da-jyn]\d\d)([whue])(\d{3})([0-9a-f]{2})$/.exec(t);if(m&&([...t.slice(0,8)].reduce((n,c)=>n+c.charCodeAt(0),0)&255)===parseInt(m[4],16))leafAns={id:m[1],kind:m[2],n:+m[3]}}
 async function leafByWire(code=''){const k=wire,none=t=>({leaf:null,problem:t});
  if(k.usb)return none('The Arduino is plugged into this computer, so it cannot reach the Raspberry Pi. Plug the Arduino into the Raspberry Pi and connect here with the HC-05.');
  const id=code?code+String(leafNo=(leafNo+1)%100).padStart(2,'0'):String(leafNo=(leafNo+1)%1000).padStart(3,'0'),t0=performance.now();let seen=false;leafAns=null;
  for(let i=0;;i++){if(i%24===0)outbox.push('Q'+id);await new Promise(r=>setTimeout(r,50));if(wire!==k)return none('The Bluetooth connection was lost.');
   const a=leafAns&&leafAns.id===id?leafAns:null,s=performance.now()-t0;if(a)seen=true;
-  if(a&&a.kind==='e')return none(LEAFERR[a.n]||'The leaf check failed on the Raspberry Pi. Its screen shows why.');
+  if(a&&a.kind==='e'&&a.n===10)return{leaf:null,ask:true};if(a&&a.kind==='e')return none(LEAFERR[a.n]||'The leaf check failed on the Raspberry Pi. Its screen shows why.');
   if(a&&a.kind!=='w')return{leaf:{label:a.kind==='h'?'healthy':'unhealthy',confidence:a.n?a.n/100:null}};
-  if(!seen&&s>8000)return none('The Raspberry Pi did not answer. Check that it is on, the rover program is running, and its USB cable is in the Arduino.'+(code?' If Check plant health works, the Pi still has the older app: update it.':''));
+  if(!seen&&s>8000)return none('The Raspberry Pi did not answer. Check that it is on, the rover program is running, and its USB cable is in the Arduino.'+(code&&!/[yn]/.test(code)?' If Check plant health works, the Pi still has the older app: update it.':''));
   if(s>45000)return none('The Raspberry Pi took too long. Try again.')}}
 function heard(t){if(t[0]==='A')return leafHeard(t);const m=/^M(\d+) P([01]) H([01])(?: D\d+ N[01])?$/.exec(t);$('dt-reply').textContent='Rover says: '+t;if(!m)return;
  const now=performance.now(),was=real.pumping;heardAt=now;rep={at:now,P:m[2],H:m[3]};real.adc=+m[1];real.pumping=m[2]==='1';real.hand=m[3]==='1';if(!LIVE)return;
@@ -826,7 +836,7 @@ async function wireApi(path,d){
   if(path==='handbrake')return tell(d.on?'H1':'H0',r=>r.H===(d.on?'1':'0'));
   if(d.on&&d.test)outbox.push('Qt00','Qt00','Qt00'); // tells the Pi to mark this watering as a test
   return d.on?tell('W'+Math.round(d.seconds*1000),r=>r.P==='1'):tell('X',r=>r.P==='0')}
- if(path==='check')return leafByWire();if(path==='check-saved')return leafByWire(d.code);
+ if(path==='check')return leafByWire();if(path==='check-saved')return leafByWire(d.code);if(path==='brown')return leafByWire(d.leaf?'y':'n');
  throw Error('Open the app from the Raspberry Pi\u2019s Wi-Fi address to take and see pictures.')}
 /* The direct link: one line, "D,left,right", 20 times a second */
 function dtCmd(){const t=DT.trim/100,f=(v,inv)=>Math.abs(v)<.005?0:Math.round(Math.sign(v)*(DT.min+(100-DT.min)*Math.abs(v))*2.55)*(inv?-1:1);let l=mot.L*(1-Math.max(0,-t)),r=mot.R*(1-Math.max(0,t));if(DT.swap)[l,r]=[r,l];return`D,${f(l,DT.invL)},${f(r,DT.invR)}`}
